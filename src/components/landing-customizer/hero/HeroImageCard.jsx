@@ -1,0 +1,111 @@
+import useHero from "../../../hooks/useHero";
+import useTheme from "../../../hooks/useTheme";
+import { Image as ImageIcon, UploadCloud, Trash2, RefreshCw } from "lucide-react";
+
+export default function HeroImageCard() {
+  const { hero, updateHero } = useHero();
+  const { t } = useTheme();
+
+  const management = t?.heroManagement || {};
+  const imageText = management.image || {};
+
+  const handleUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      updateHero({
+        heroImage: reader.result,
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveImage = (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    updateHero({
+      heroImage: "",
+    });
+  };
+
+  return (
+    <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-white/5 md:p-8">
+      
+      {/* Dynamic Background Glow */}
+      <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-amber-500/10 blur-3xl dark:bg-amber-500/15" />
+
+      {/* Card Header */}
+      <div className="relative z-10 mb-6 flex items-center gap-3.5 border-b border-slate-200 pb-5 dark:border-white/10">
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
+          <ImageIcon className="h-5.5 w-5.5" />
+        </div>
+        <div>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            {imageText.title || "Dashboard Preview"}
+          </h2>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            {imageText.subtitle || "Upload screen mockup or main hero media"}
+          </p>
+        </div>
+      </div>
+
+      {/* Upload Zone */}
+      <div className="relative z-10 group">
+        <label className="relative flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 transition-all duration-300 hover:border-amber-500/50 hover:bg-amber-500/[0.02] dark:border-white/10 dark:bg-[#0f172a] dark:hover:border-amber-500/50">
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={handleUpload}
+          />
+
+          {!hero?.heroImage ? (
+            <div className="p-6 text-center space-y-3">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-400 transition-all duration-300 group-hover:scale-110 group-hover:border-amber-500/30 group-hover:text-amber-500 dark:border-white/10 dark:bg-slate-800 dark:text-slate-400 dark:group-hover:text-amber-400">
+                <UploadCloud size={24} />
+              </div>
+
+              <div>
+                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  {imageText.upload || "Click to upload"}{" "}
+                  <span className="font-normal text-slate-500 dark:text-slate-400">
+                    {imageText.dragDrop || "or drag & drop"}
+                  </span>
+                </p>
+                <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+                  {imageText.supportedFormats || "Supports PNG, JPG, WEBP (Max 5MB)"}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="relative h-full min-h-[260px] w-full">
+              <img
+                src={hero.heroImage}
+                alt={imageText.alt || "Dashboard Preview"}
+                className="h-full w-full rounded-xl object-cover"
+              />
+
+              {/* Hover Overlay */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/70 p-4 backdrop-blur-sm opacity-0 transition-all duration-200 group-hover:opacity-100">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                  <RefreshCw size={14} className="animate-spin-slow" />
+                  <span>{imageText.replace || "Click to replace image"}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleRemoveImage}
+                  className="flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/20 px-3.5 py-2 text-xs font-semibold text-rose-300 transition-all duration-200 hover:bg-rose-600 hover:text-white active:scale-95"
+                >
+                  <Trash2 size={14} />
+                  <span>{imageText.remove || "Remove Image"}</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </label>
+      </div>
+    </div>
+  );
+}

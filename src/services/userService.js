@@ -1,36 +1,66 @@
-import mockUsers from "../data/mockUsers";
 
-// Get All Users
+// =========================================================
+// GET ALL USERS
+// =========================================================
+
 export const getUsers = () => {
   const savedUsers = localStorage.getItem("saas_users");
 
-  if (savedUsers) {
-    return JSON.parse(savedUsers);
+  if (!savedUsers) {
+    return [];
   }
 
-  localStorage.setItem(
-    "saas_users",
-    "[]" // لو مش حابب الـ mock يملى الداتا تلقائي أو سيبها mockUsers زي ما تحب
-  );
+  try {
+    const parsedUsers = JSON.parse(savedUsers);
 
-  return mockUsers || [];
+    return Array.isArray(parsedUsers)
+      ? parsedUsers
+      : [];
+  } catch (error) {
+    console.error(
+      "Error parsing saas_users:",
+      error
+    );
+
+    return [];
+  }
 };
 
-// Add User
+
+// =========================================================
+// ADD USER
+// =========================================================
+
 export const addUser = (newUser) => {
   const users = getUsers();
-  
-  // استخراج أول حرف لعمل صورة رمزية ملونة واحترافية بدلاً من نص عادي يكسر الـ Layout
-  const firstLetter = newUser.name ? newUser.name.charAt(0).toUpperCase() : "U";
-  const premiumAvatar = `https://ui-avatars.com/api/?name=${firstLetter}&background=6366f1&color=fff&rounded=true&bold=true`;
+
+  const firstLetter = newUser.name
+    ? newUser.name.charAt(0).toUpperCase()
+    : "U";
+
+  const premiumAvatar =
+    `https://ui-avatars.com/api/?name=${firstLetter}` +
+    `&background=6366f1` +
+    `&color=fff` +
+    `&rounded=true` +
+    `&bold=true`;
+
+  const createdUser = {
+    ...newUser,
+
+    id: crypto.randomUUID(),
+
+    avatar:
+      newUser.avatar || premiumAvatar,
+
+    createdAt:
+      newUser.createdAt ||
+      new Date().toISOString(),
+  };
 
   const updatedUsers = [
     ...users,
-    {
-      ...newUser,
-      id: Date.now(),
-      avatar: premiumAvatar, // الحرف محول لصورة حقيقية متوافقة مع الـ Layout
-    },
+    createdUser,
   ];
 
   localStorage.setItem(
@@ -41,13 +71,20 @@ export const addUser = (newUser) => {
   return updatedUsers;
 };
 
-// Update User
+
+// =========================================================
+// UPDATE USER
+// =========================================================
+
 export const updateUser = (updatedUser) => {
   const users = getUsers();
 
   const updatedUsers = users.map((user) =>
     user.id === updatedUser.id
-      ? updatedUser
+      ? {
+          ...user,
+          ...updatedUser,
+        }
       : user
   );
 
@@ -59,7 +96,11 @@ export const updateUser = (updatedUser) => {
   return updatedUsers;
 };
 
-// Delete User
+
+// =========================================================
+// DELETE USER
+// =========================================================
+
 export const deleteUser = (userId) => {
   const users = getUsers();
 
@@ -74,3 +115,4 @@ export const deleteUser = (userId) => {
 
   return updatedUsers;
 };
+

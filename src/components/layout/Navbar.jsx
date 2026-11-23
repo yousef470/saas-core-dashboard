@@ -5,501 +5,749 @@ import {
   Moon,
   Sun,
   Languages,
-
   LogOut,
   ChevronDown,
   User,
   Settings,
+  Home,
+  BellRing,
+  X,
 } from "lucide-react";
 
 import { motion, AnimatePresence } from "framer-motion";
 import useTheme from "../../hooks/useTheme";
 import useAuth from "../../hooks/useAuth";
-import { BellRing } from "lucide-react";
-import { X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import Avatar from "../ui/Avatar";
 
 function Navbar({ setIsOpen }) {
+  const { darkMode, toggleDarkMode, toggleLanguage, lang, t } =
+    useTheme();
 
-  const { darkMode, toggleDarkMode, toggleLanguage, lang } = useTheme();
   const [showNotifications, setShowNotifications] = useState(false);
-  const [showUserMenu, setShowUserMenu] =
-  useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
 
-const notificationRef = useRef(null);
-const userMenuRef = useRef(null);
+  const notificationRef = useRef(null);
+  const userMenuRef = useRef(null);
 
+  const {
+    user,
+    logout,
+    markNotificationAsRead,
+    markAllNotificationsAsRead,
+    deleteNotification,
+    clearAllNotifications,
+  } = useAuth();
 
+  const notifications = user?.notifications || [];
+  const navigate = useNavigate();
 
-const {
-  user,
-  logout,
-  markNotificationAsRead,
-  markAllNotificationsAsRead,
-  deleteNotification,
-  clearAllNotifications,
-} = useAuth();
+  const isArabic = lang === "ar";
 
-const notifications =
-  user?.notifications || [];
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        notificationRef.current &&
+        !notificationRef.current.contains(event.target)
+      ) {
+        setShowNotifications(false);
+      }
 
-useEffect(() => {
-  const handleClickOutside = (e) => {
-    if (
-      notificationRef.current &&
-      !notificationRef.current.contains(e.target)
-    ) {
-      setShowNotifications(false);
-    }
+      if (
+        userMenuRef.current &&
+        !userMenuRef.current.contains(event.target)
+      ) {
+        setShowUserMenu(false);
+      }
+    };
 
-    if (
-      userMenuRef.current &&
-      !userMenuRef.current.contains(e.target)
-    ) {
-      setShowUserMenu(false);
-    }
-  };
+    document.addEventListener("mousedown", handleClickOutside);
 
-  document.addEventListener(
-    "mousedown",
-    handleClickOutside
-  );
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
-  return () => {
-    document.removeEventListener(
-      "mousedown",
-      handleClickOutside
-    );
-  };
-}, []);
-
-const unreadCount =
-  notifications.filter(
-    
-    (n) => !n.read
+  const unreadCount = notifications.filter(
+    (notification) => !notification.read,
   ).length;
-console.log("Unread:", unreadCount);
 
-const formatTime = (date) => {
-  
-const now = new Date();
-  const diff =
-    now.getTime() -
-    new Date(date).getTime();
+  const formatTime = (date) => {
+    const now = new Date();
+    const diff = now.getTime() - new Date(date).getTime();
+    const minutes = Math.floor(diff / 60000);
 
-  const minutes = Math.floor(
-    diff / 60000
-  );
+    if (minutes < 1) {
+      return isArabic ? t.navbar.time.justNow : "Just now";
+    }
 
-  if (minutes < 1)
-    return "Just now";
+    if (minutes < 60) {
+      return isArabic
+        ? `${minutes} ${t.navbar.time.minAgo}`
+        : `${minutes} min ago`;
+    }
 
-  if (minutes < 60)
-    return `${minutes} min ago`;
+    const hours = Math.floor(minutes / 60);
 
-  const hours = Math.floor(
-    minutes / 60
-  );
+    if (hours < 24) {
+      return isArabic
+        ? `${hours} ${t.navbar.time.hoursAgo}`
+        : `${hours} h ago`;
+    }
 
-  if (hours < 24)
-    return `${hours} h ago`;
+    const days = Math.floor(hours / 24);
 
-  const days = Math.floor(
-    hours / 24
-  );
+    return isArabic
+      ? `${days} ${t.navbar.time.daysAgo}`
+      : `${days} d ago`;
+  };
 
-  return `${days} d ago`;
-};
-const navigate = useNavigate();
+  const accountTitle = (() => {
+    const jobTitle = String(user?.jobTitle || "").trim();
+
+    if (jobTitle) {
+      return jobTitle;
+    }
+
+    const role = String(user?.role || "").trim();
+
+    if (role) {
+      return role.charAt(0).toUpperCase() + role.slice(1);
+    }
+
+    return "";
+  })();
+
+  const closeDropdowns = () => {
+    setShowNotifications(false);
+    setShowUserMenu(false);
+  };
+
+  const dropdownAnimation = {
+    initial: {
+      opacity: 0,
+      y: 8,
+      scale: 0.98,
+    },
+    animate: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+    },
+    exit: {
+      opacity: 0,
+      y: 8,
+      scale: 0.98,
+    },
+    transition: {
+      duration: 0.18,
+    },
+  };
 
   return (
- 
-<header
-className="
-relative
-z-50
-h-20
-px-4
-lg:px-8
-flex
-items-center
-justify-between
-bg-white
-dark:bg-slate-900
-shrink-0
-w-full
-transition-colors
-duration-300
-"
->
-      
-      {/* الجانب الأيسر: زر القائمة للموبايل */}
-      <div className="flex items-center">
+    <header
+      className="
+        relative
+        z-50
+        h-20
+        px-4
+        lg:px-8
+        flex
+        items-center
+        justify-between
+        bg-white
+        dark:bg-slate-900
+        shrink-0
+        w-full
+        transition-colors
+        duration-300
+      "
+    >
+      {/* زر القائمة للموبايل */}
+      <div className="flex items-center shrink-0">
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
-          className="lg:hidden w-11 h-11 rounded-xl flex items-center justify-center border text-slate-600 dark:text-slate-300"
-          style={{ background: "var(--bg-main)", borderColor: "var(--border)" }}
+          aria-label="Open navigation menu"
+          className="
+            lg:hidden
+            w-11
+            h-11
+            shrink-0
+            rounded-xl
+            flex
+            items-center
+            justify-center
+            border
+            text-slate-600
+            dark:text-slate-300
+          "
+          style={{
+            background: "var(--bg-main)",
+            borderColor: "var(--border)",
+          }}
         >
           <Menu size={20} />
         </button>
       </div>
 
-      {/* الجانب الأيمن: الأزرار + بروفايل المستخدم الديناميكي */}
-      <div className="flex items-center gap-2 sm:gap-3">
-        
-        <button onClick={toggleLanguage} className="w-11 h-11 rounded-xl flex items-center justify-center border dark:text-white" style={{ background: "var(--bg-main)", borderColor: "var(--border)" }}>
+      {/* أدوات النافبار */}
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        {/* تغيير اللغة */}
+        <button
+          type="button"
+          onClick={toggleLanguage}
+          aria-label="Change language"
+          className="
+            w-10
+            h-10
+            sm:w-11
+            sm:h-11
+            shrink-0
+            rounded-xl
+            flex
+            items-center
+            justify-center
+            border
+            dark:text-white
+            transition-colors
+          "
+          style={{
+            background: "var(--bg-main)",
+            borderColor: "var(--border)",
+          }}
+        >
           <Languages size={18} />
         </button>
 
-        <button onClick={toggleDarkMode} className="w-11 h-11 rounded-xl flex items-center justify-center border dark:text-white" style={{ background: "var(--bg-main)", borderColor: "var(--border)" }}>
+        {/* الوضع الداكن */}
+        <button
+          type="button"
+          onClick={toggleDarkMode}
+          aria-label="Toggle dark mode"
+          className="
+            w-10
+            h-10
+            sm:w-11
+            sm:h-11
+            shrink-0
+            rounded-xl
+            flex
+            items-center
+            justify-center
+            border
+            dark:text-white
+            transition-colors
+          "
+          style={{
+            background: "var(--bg-main)",
+            borderColor: "var(--border)",
+          }}
+        >
           {darkMode ? <Sun size={18} /> : <Moon size={18} />}
         </button>
 
-<div className="relative" ref={notificationRef}>
-  <button
-    onClick={() =>
-      setShowNotifications(
-        !showNotifications
-      )
-    }
-    className="w-11 h-11 rounded-xl flex items-center justify-center border dark:text-white relative transition-all hover:scale-105 "
-    style={{
-      background: "var(--bg-main)",
-      borderColor: "var(--border)",
-    }}
-  >
-    <Bell size={18} />
+        {/* ==================== Notifications ==================== */}
+        <div
+          className="relative shrink-0"
+          ref={notificationRef}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setShowNotifications((previous) => !previous);
+              setShowUserMenu(false);
+            }}
+            aria-label="Toggle notifications"
+            aria-expanded={showNotifications}
+            className="
+              relative
+              w-10
+              h-10
+              sm:w-11
+              sm:h-11
+              shrink-0
+              rounded-xl
+              flex
+              items-center
+              justify-center
+              border
+              dark:text-white
+              transition-all
+              hover:scale-105
+            "
+            style={{
+              background: "var(--bg-main)",
+              borderColor: "var(--border)",
+            }}
+          >
+            <Bell size={18} />
 
-{unreadCount > 0 && (
-  <span
-    className="
-      absolute
-      -top-1
-      -right-1
-      min-w-[18px]
-      h-[18px]
-      px-1
-      rounded-full
-      bg-rose-500
-      text-[10px]
-      flex
-      items-center
-      justify-center
-      text-white
-      font-bold
-    "
-  >
-    {unreadCount}
-  </span>
-)}
+            {unreadCount > 0 && (
+              <span
+                className="
+                  absolute
+                  -top-1
+                  -right-1
+                  min-w-[18px]
+                  h-[18px]
+                  px-1
+                  rounded-full
+                  bg-rose-500
+                  text-[10px]
+                  flex
+                  items-center
+                  justify-center
+                  text-white
+                  font-bold
+                "
+              >
+                {unreadCount}
+              </span>
+            )}
+          </button>
 
-  </button>
+          <AnimatePresence>
+            {showNotifications && (
+              <motion.div
+                {...dropdownAnimation}
+                className="
+                  absolute
+                  top-full
+                  mt-3
+                  z-[9999]
+                  w-[380px]
+                  max-w-[calc(100vw-2rem)]
+                  rounded-3xl
+                  border
+                  shadow-2xl
+                  overflow-hidden
+                  /* تم ضبط المحاذاة هنا لتناسب الـ RTL والـ LTR بدون خروج عن الشاشة */
+                  left-auto
+                  right-0
+                  rtl:right-auto
+                  rtl:left-0
+                  max-sm:!fixed
+                  max-sm:!left-4
+                  max-sm:!right-4
+                  max-sm:!w-auto
+                "
+                style={{
+                  background: "var(--bg-card)",
+                  borderColor: "var(--border)",
+                }}
+              >
+                {/* عنوان الإشعارات */}
+                <div
+                  className="p-5 border-b"
+                  style={{
+                    borderColor: "var(--border)",
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-base dark:text-white">
+                        {t.navbar.notifications.title}
+                      </h3>
 
-  <AnimatePresence>
-    {showNotifications && (
-      <motion.div
-        initial={{
-          opacity: 0,
-          y: 10,
-          scale: 0.98,
-        }}
-        animate={{
-          opacity: 1,
-          y: 0,
-          scale: 1,
-        }}
-        exit={{
-          opacity: 0,
-          y: 10,
-          scale: 0.98,
-        }}
-        transition={{
-          duration: 0.2,
-        }}
-className={`absolute top-16 z-[9999] w-[380px] rounded-3xl border shadow-2xl overflow-hidden ${
-          lang === "ar"
-            ? "left-0"
-            : "right-0"
-        }`}
-        style={{
-          background: "var(--bg-card)",
-          borderColor: "var(--border)",
-             zIndex: 9999,
-        }}
-      >
-        
-         <div
-  className="p-5 border-b"
-  style={{
-    borderColor: "var(--border)",
-  }}
->
-  <div className="flex items-center justify-between">
-    <div>
-      <h3 className="font-bold text-base">
-        Notifications
-      </h3>
+                      <p className="text-xs text-slate-500 mt-1">
+                        {unreadCount === 0
+                          ? t.navbar.notifications.allCaughtUp
+                          : `${unreadCount} ${t.navbar.notifications.unreadCountLabel}`}
+                      </p>
+                    </div>
 
-<p className="text-xs text-slate-500 mt-1">
-  {unreadCount} unread notifications
-</p>
-    </div>
-
-<button
-  onClick={markAllNotificationsAsRead}
-  className="px-3 py-1 rounded-xl text-xs bg-indigo-500/10 text-indigo-500 font-semibold hover:bg-indigo-500/20"
->
-  Mark all read
-</button>
-  </div>
-</div>
-        <div className="max-h-[320px] overflow-y-auto">
-
-
-
-              {notifications.length === 0 && (
-  <div className="p-8 text-center text-slate-500">
-    No notifications
-  </div>
-)}
-          {notifications.map((item) => (
-       <div
-  key={item.id}
-  onClick={() =>
-    markNotificationAsRead(item.id)
-  }
-  style={{
-    borderColor: "var(--border)",
-  }}
-  className={`
-    mx-3
-    my-2
-    p-4
-    rounded-2xl
-    transition-all
-    cursor-pointer
-    border
-    hover:bg-indigo-500/5
-    ${
-      item.read
-        ? "opacity-60"
-        : "bg-indigo-500/5"
-    }
-  `}
->
-             <div className="flex items-start gap-3">
-   <div className="p-2 rounded-xl bg-indigo-500/10">
-  <BellRing
-    size={14}
-    className="text-indigo-500"
-  />
-</div>
-
-                <div className="flex-1">
-<p className="text-sm font-medium dark:text-white">
-  {item.title}
-</p>
-
-<p className="text-xs text-slate-500 mt-1">
-  {item.message}
-</p>
-
-<p className="text-[11px] text-slate-400 mt-2">
-  {formatTime(item.createdAt)}
-</p>
+                    <button
+                      type="button"
+                      disabled={unreadCount === 0}
+                      onClick={markAllNotificationsAsRead}
+                      className={`
+                        shrink-0
+                        px-3
+                        py-2
+                        rounded-xl
+                        text-xs
+                        font-semibold
+                        transition
+                        ${
+                          unreadCount === 0
+                            ? "bg-slate-200 text-slate-400 cursor-not-allowed dark:bg-slate-800"
+                            : "bg-indigo-500/10 text-indigo-500 hover:bg-indigo-500/20"
+                        }
+                      `}
+                    >
+                      {t.navbar.notifications.markAllRead}
+                    </button>
+                  </div>
                 </div>
 
-                <button
+                {/* قائمة الإشعارات */}
+                <div className="max-h-[320px] overflow-y-auto">
+                  {notifications.length === 0 && (
+                    <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
+                      <BellRing
+                        size={34}
+                        className="text-slate-300 mb-3"
+                      />
 
-  onClick={(e) => {
+                      <h3 className="font-semibold text-slate-700 dark:text-slate-300">
+                        {t.navbar.notifications.noNotifications}
+                      </h3>
 
-    e.stopPropagation();
+                      <p className="text-xs text-slate-500 mt-1">
+                        {t.navbar.notifications.allCaughtUpDescription}
+                      </p>
+                    </div>
+                  )}
 
-    deleteNotification(item.id);
+                  {notifications.map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() => markNotificationAsRead(item.id)}
+                      style={{
+                        borderColor: "var(--border)",
+                      }}
+                      className={`
+                        mx-3
+                        my-2
+                        p-4
+                        rounded-2xl
+                        transition-all
+                        cursor-pointer
+                        border
+                        hover:bg-indigo-500/5
+                        ${
+                          item.read
+                            ? "opacity-60"
+                            : "bg-indigo-500/5"
+                        }
+                      `}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="p-2 shrink-0 rounded-xl bg-indigo-500/10">
+                          <BellRing
+                            size={14}
+                            className="text-indigo-500"
+                          />
+                        </div>
 
-  }}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-slate-900 dark:text-white break-words">
+                            {item.title}
+                          </p>
 
-  className="text-slate-400 hover:text-red-500"
+                          <p className="text-xs text-slate-500 mt-1 whitespace-normal break-words">
+                            {item.message}
+                          </p>
 
->
+                          <p className="text-[11px] text-slate-400 mt-2">
+                            {formatTime(item.createdAt)}
+                          </p>
+                        </div>
 
-  <X size={14} />
+                        <button
+                          type="button"
+                          aria-label="Delete notification"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            deleteNotification(item.id);
+                          }}
+                          className="
+                            shrink-0
+                            p-1
+                            rounded-lg
+                            text-slate-400
+                            hover:text-red-500
+                            transition-colors
+                          "
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
 
-</button>
-              </div>
-            </div>
-          ))}
+                {/* مسح الإشعارات */}
+                <div
+                  className="p-4 border-t"
+                  style={{
+                    borderColor: "var(--border)",
+                  }}
+                >
+                  <button
+                    type="button"
+                    disabled={notifications.length === 0}
+                    onClick={clearAllNotifications}
+                    className={`
+                      w-full
+                      h-11
+                      rounded-xl
+                      font-semibold
+                      transition-all
+                      ${
+                        notifications.length === 0
+                          ? "bg-slate-300 text-slate-500 cursor-not-allowed dark:bg-slate-800"
+                          : "bg-red-500 text-white hover:bg-red-600"
+                      }
+                    `}
+                  >
+                    {t.navbar.notifications.clearAll}
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
-
-<div
-  className="p-4 border-t"
-  style={{
-    borderColor: "var(--border)",
-  }}
->
-<button
-  onClick={clearAllNotifications}
-  className="
-      w-full
-      h-11
-      rounded-xl
-      bg-red-500
-      text-white
-      font-semibold
-      hover:bg-red-600
-      transition-all
-    "
->
-  Clear All Notifications
-</button>
-</div>
-      </motion.div>
-    )}
-  </AnimatePresence>
-</div>
-
-   {/* بروفايل المستخدم مع حماية ضد الـ Null */}
-<div
-  className="relative pl-3 border-l ml-2"
-  style={{
-    borderColor: "var(--border)",
-  }}
-  ref={userMenuRef}
->
-  <button
-    onClick={() =>
-      setShowUserMenu(!showUserMenu)
-    }
-    className="flex items-center gap-3 hover:bg-white/[0.04] px-2 py-1.5 rounded-2xl transition-all"
-  >
-    <div className="hidden sm:block text-right">
-      <p className="text-sm font-bold dark:text-white">
-        {user?.name || "Guest"}
-      </p>
-
-      <p className="text-[10px] text-slate-500">
-        Pro Plan
-      </p>
-    </div>
-
-<img
-  src={
-    user?.avatar ||
-    "/default-avatar.png"
-  }
-  alt="avatar"
-  className="
-    w-9
-    h-9
-    rounded-full
-    object-cover
-  "
-/>
-
-    <ChevronDown
-      size={16}
-      className={`hidden sm:block text-slate-500 transition-transform ${
-        showUserMenu
-          ? "rotate-180"
-          : ""
-      }`}
-    />
-  </button>
-
-  <AnimatePresence>
-    {showUserMenu && (
-      <motion.div
-        initial={{
-          opacity: 0,
-          y: 10,
-          scale: 0.98,
-        }}
-        animate={{
-          opacity: 1,
-          y: 0,
-          scale: 1,
-        }}
-        exit={{
-          opacity: 0,
-          y: 10,
-          scale: 0.98,
-        }}
-        transition={{
-          duration: 0.2,
-        }}
-        className={`absolute top-16 w-64 rounded-3xl border shadow-2xl overflow-hidden  ${
-          lang === "ar"
-            ? "left-0"
-            : "right-0"
-        }`}
-        style={{
-          background: "var(--bg-card)",
-          borderColor: "var(--border)",
-        }}
-      >
-        <div className="p-5 border-b">
-          <div className="flex items-center gap-3">
-            <img
-              src={
-                user?.avatar ||
-                "/default-avatar.png"
-              }
-              alt="User"
-              className="w-12 h-12 rounded-full border"
-            />
-
-            <div>
-              <p className="font-bold text-sm dark:text-white">
-                {user?.name ||
-                  "Guest User"}
-              </p>
-
-              <p className="text-xs text-slate-500">
-                {user?.email}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="p-2">
-<button
-  onClick={() => {
-    navigate("/profile")
-    setShowUserMenu(false);
-  }}
-  className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-white/[0.04] transition-all text-sm dark:text-white"
->
-  <User size={16} />
-  Profile
-</button>
-
-<button
-  onClick={() => {
-    navigate("/settings");
-    setShowUserMenu(false);
-  }}
-  className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-white/[0.04] transition-all text-sm dark:text-white"
->
-  <Settings size={16} />
-  Settings
-</button>
-
+        {/* ==================== User Account ==================== */}
+        <div
+          className="
+            relative
+            shrink-0
+            pl-2
+            sm:pl-3
+            border-l
+            ml-1
+            sm:ml-2
+            rtl:pr-2
+            sm:rtl:pr-3
+            rtl:pl-0
+            rtl:border-r
+            rtl:border-l-0
+            rtl:mr-1
+            sm:rtl:mr-2
+            rtl:ml-0
+          "
+          style={{
+            borderColor: "var(--border)",
+          }}
+          ref={userMenuRef}
+        >
           <button
+            type="button"
             onClick={() => {
-              logout();
+              setShowUserMenu((previous) => !previous);
+              setShowNotifications(false);
             }}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-red-500/10 text-red-500 transition-all text-sm"
+            aria-label="Toggle account menu"
+            aria-expanded={showUserMenu}
+            className="
+              flex
+              items-center
+              gap-2
+              sm:gap-3
+              px-1
+              sm:px-2
+              py-1.5
+              rounded-2xl
+              transition-all
+              hover:bg-slate-100
+              dark:hover:bg-white/[0.04]
+            "
           >
-            <LogOut size={16} />
-            Logout
-          </button>
-        </div>
-      </motion.div>
-    )}
-  </AnimatePresence>
-</div>
+            {/* بيانات المستخدم */}
+            <div className="hidden sm:block min-w-0 text-right rtl:text-left">
+              <p className="text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                {user?.name || t.navbar.userMenu.guest}
+              </p>
 
+              <p className="text-[10px] text-slate-500 whitespace-nowrap">
+                {accountTitle}
+              </p>
+            </div>
+
+            {/* صورة المستخدم */}
+            <div className="w-9 h-9 shrink-0">
+              <Avatar
+                src={user?.avatar}
+                name={user?.name}
+                size={36}
+                className="!w-9 !h-9 shrink-0 rounded-full object-cover"
+              />
+            </div>
+
+            <ChevronDown
+              size={16}
+              className={`
+                hidden
+                sm:block
+                shrink-0
+                text-slate-500
+                transition-transform
+                ${
+                  showUserMenu
+                    ? "rotate-180"
+                    : ""
+                }
+              `}
+            />
+          </button>
+
+          <AnimatePresence>
+            {showUserMenu && (
+              <motion.div
+                {...dropdownAnimation}
+                className="
+                  absolute
+                  top-full
+                  mt-3
+                  z-[9999]
+                  w-64
+                  max-w-[calc(100vw-2rem)]
+                  rounded-3xl
+                  border
+                  shadow-2xl
+                  overflow-hidden
+                  /* تم ضبط المحاذاة هنا لتتجاوب مع وضع الـ RTL والـ LTR بدقة وتمنع الخروج عن الشاشة */
+                  left-auto
+                  right-0
+                  rtl:right-auto
+                  rtl:left-0
+                  max-sm:!fixed
+                  max-sm:!left-4
+                  max-sm:!right-4
+                  max-sm:!w-auto
+                "
+                style={{
+                  background: "var(--bg-card)",
+                  borderColor: "var(--border)",
+                }}
+              >
+                {/* بيانات الحساب */}
+                <div
+                  className="p-5 border-b"
+                  style={{
+                    borderColor: "var(--border)",
+                  }}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-12 h-12 shrink-0">
+                      <Avatar
+                        src={user?.avatar}
+                        name={user?.name}
+                        size={48}
+                        className="!w-12 !h-12 shrink-0 rounded-full border object-cover"
+                      />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-sm text-slate-900 dark:text-white break-words">
+                        {user?.name || t.navbar.userMenu.guestUser}
+                      </p>
+
+                      <p className="text-xs text-slate-500 break-all mt-1">
+                        {user?.email}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* روابط الحساب */}
+                <div className="p-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate("/");
+                      closeDropdowns();
+                    }}
+                    className="
+                      w-full
+                      flex
+                      items-center
+                      gap-3
+                      px-4
+                      py-3
+                      rounded-2xl
+                      hover:bg-slate-100
+                      dark:hover:bg-white/[0.04]
+                      transition-all
+                      text-sm
+                      text-slate-700
+                      dark:text-white
+                    "
+                  >
+                    <Home size= {16} className="shrink-0" />
+                    <span>{t.navbar.userMenu.landing}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate("/dashboard/profile");
+                      closeDropdowns();
+                    }}
+                    className="
+                      w-full
+                      flex
+                      items-center
+                      gap-3
+                      px-4
+                      py-3
+                      rounded-2xl
+                      hover:bg-slate-100
+                      dark:hover:bg-white/[0.04]
+                      transition-all
+                      text-sm
+                      text-slate-700
+                      dark:text-white
+                    "
+                  >
+                    <User size={16} className="shrink-0" />
+                    <span>{t.navbar.userMenu.profile}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate("/dashboard/settings");
+                      closeDropdowns();
+                    }}
+                    className="
+                      w-full
+                      flex
+                      items-center
+                      gap-3
+                      px-4
+                      py-3
+                      rounded-2xl
+                      hover:bg-slate-100
+                      dark:hover:bg-white/[0.04]
+                      transition-all
+                      text-sm
+                      text-slate-700
+                      dark:text-white
+                    "
+                  >
+                    <Settings size={16} className="shrink-0" />
+                    <span>{t.navbar.userMenu.settings}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={logout}
+                    className="
+                      w-full
+                      flex
+                      items-center
+                      gap-3
+                      px-4
+                      py-3
+                      rounded-2xl
+                      hover:bg-red-500/10
+                      text-red-500
+                      transition-all
+                      text-sm
+                    "
+                  >
+                    <LogOut size={16} className="shrink-0" />
+                    <span>{t.navbar.userMenu.logout}</span>
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </header>
   );

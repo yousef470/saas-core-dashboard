@@ -1,0 +1,240 @@
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Outlet, useNavigate } from "react-router-dom";
+import { Info, ArrowLeftRight } from "lucide-react";
+
+import CustomerSidebar from "./CustomerSidebar";
+import CustomerNavbar from "./CustomerNavbar";
+
+import useAuth from "../../hooks/useAuth";
+import useTheme from "../../hooks/useTheme";
+
+export default function CustomerPortalLayout() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const { user, isGuest, loginAsGuest } = useAuth();
+  const { lang } = useTheme();
+
+  const navigate = useNavigate();
+
+  const currentLang = lang === "ar" ? "ar" : "en";
+
+  /*
+   * Prevent background scrolling while the
+   * mobile sidebar is open.
+   */
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    }
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
+  // Switch to Admin Guest Demo
+  const handleSwitchDemo = () => {
+    loginAsGuest("admin");
+    navigate("/dashboard");
+  };
+
+  return (
+    <div
+      className="relative flex h-dvh min-h-0 w-full overflow-hidden"
+      style={{
+        background: "var(--bg-main)",
+        color: "var(--text-main)",
+      }}
+    >
+      {/* Desktop Sidebar */}
+      <aside className="hidden h-full w-72 shrink-0 lg:block">
+        <CustomerSidebar />
+      </aside>
+
+      {/* Mobile Sidebar */}
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.button
+              type="button"
+              aria-label="Close navigation menu"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setIsOpen(false)}
+              className="
+                fixed
+                inset-0
+                z-40
+                cursor-default
+                bg-black/50
+                backdrop-blur-sm
+                lg:hidden
+              "
+            />
+
+            {/* Sidebar Drawer */}
+            <motion.aside
+              initial={{
+                x:
+                  document.documentElement.dir === "rtl"
+                    ? "100%"
+                    : "-100%",
+              }}
+              animate={{ x: 0 }}
+              exit={{
+                x:
+                  document.documentElement.dir === "rtl"
+                    ? "100%"
+                    : "-100%",
+              }}
+              transition={{
+                type: "tween",
+                duration: 0.25,
+                ease: "easeInOut",
+              }}
+              className="
+                fixed
+                inset-y-0
+                start-0
+                z-50
+                h-full
+                w-[min(18rem,85vw)]
+                overflow-hidden
+                shadow-2xl
+                lg:hidden
+              "
+              style={{
+                background: "var(--bg-sidebar)",
+                color: "var(--text-main)",
+                borderInlineEnd: "1px solid var(--border)",
+              }}
+            >
+              <CustomerSidebar
+                closeMenu={() => setIsOpen(false)}
+              />
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Portal Content */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+
+        {/* Guest Demo Notice */}
+        {isGuest && user?.accountType === "customer" && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="
+              relative
+              z-30
+              flex
+              flex-wrap
+              items-center
+              justify-between
+              gap-3
+              border-b
+              border-indigo-500/20
+              bg-indigo-50
+              px-4
+              py-3
+              dark:bg-indigo-500/10
+              dark:border-indigo-400/20
+            "
+          >
+            <div className="flex items-center gap-3">
+              <div
+                className="
+                  flex
+                  h-9
+                  w-9
+                  shrink-0
+                  items-center
+                  justify-center
+                  rounded-xl
+                  bg-indigo-500/10
+                  text-indigo-600
+                  dark:text-indigo-300
+                "
+              >
+                <Info size={19} />
+              </div>
+
+              <div>
+                <p className="text-sm font-bold text-indigo-900 dark:text-indigo-200">
+                  {currentLang === "ar"
+                    ? "أنت تستخدم النسخة التجريبية"
+                    : "You are using the Guest Demo"}
+                </p>
+
+                <p className="text-xs text-indigo-700/80 dark:text-indigo-300/70">
+                  {currentLang === "ar"
+                    ? "البيانات المعروضة وهمية — أنت الآن في بورتال العميل"
+                    : "Sample data is being used — You are viewing the Customer Portal"}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSwitchDemo}
+              className="
+                inline-flex
+                items-center
+                justify-center
+                gap-2
+                rounded-xl
+                border
+                border-indigo-500/20
+                bg-white
+                px-4
+                py-2
+                text-sm
+                font-semibold
+                text-indigo-700
+                transition-all
+                hover:bg-indigo-100
+                dark:bg-[#151b2b]
+                dark:text-indigo-300
+                dark:hover:bg-indigo-500/15
+                cursor-pointer
+              "
+            >
+              <ArrowLeftRight size={16} />
+
+              {currentLang === "ar"
+                ? "التبديل إلى الأدمن"
+                : "Switch to Admin"}
+            </button>
+          </motion.div>
+        )}
+
+        {/* Navbar */}
+        <CustomerNavbar
+          setIsOpen={() => setIsOpen((prev) => !prev)}
+        />
+
+        {/* Main Content */}
+        <main
+          className="
+            min-h-0
+            min-w-0
+            flex-1
+            overflow-y-auto
+            overflow-x-hidden
+            px-4
+            py-5
+            sm:px-6
+            lg:px-8
+          "
+        >
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import useTheme from "../hooks/useTheme";
+import useAuth from "../hooks/useAuth";
+import getAnalyticsData from "../services/analyticsService";
 import {
   AreaChart,
   Area,
@@ -11,6 +13,9 @@ import {
   BarChart,
   Bar,
   Legend,
+  PieChart,
+  Pie,
+  Cell,
 } from "recharts";
 import {
   DollarSign,
@@ -23,466 +28,544 @@ import {
   Crown,
   Clock3,
   XCircle,
+  Filter,
+  Sparkles,
 } from "lucide-react";
-import { PieChart, Pie, Cell } from "recharts";
 
 function SalesAnalytics() {
-  const { lang } = useTheme();
+  const { lang, t } = useTheme();
+  const { user, isGuest } = useAuth();
 
-  const [selectedPlan, setSelectedPlan] = useState("all");
-  const [selectedStatus, setSelectedStatus] = useState("all");
+  const isGuestAdmin =
+    isGuest &&
+    user?.accountType === "owner" &&
+    user?.isDemo === true;
 
-  // بيانات كروت الأداء
-  const customers = JSON.parse(localStorage.getItem("crm_customers") || "[]");
-  const filteredCustomers = customers.filter((customer) => {
-    const planMatch = selectedPlan === "all" || customer.plan === selectedPlan;
+  // ==================================================
+  // ANALYTICS DATA
+  // ==================================================
 
-    const statusMatch =
-      selectedStatus === "all" || customer.status === selectedStatus;
-
-    return planMatch && statusMatch;
-  });
-
-  const totalRevenue = filteredCustomers.reduce(
-    (sum, c) => sum + Number(c.revenue || 0),
-    0,
+  const [analytics, setAnalytics] = useState(() =>
+    getAnalyticsData(isGuestAdmin),
   );
 
-  const totalCustomers = filteredCustomers.length;
+  const refreshAnalytics = useCallback(() => {
+    if (!isGuestAdmin) {
+      setAnalytics(getAnalyticsData(false));
+    }
+  }, [isGuestAdmin]);
 
-  const activeCustomers = filteredCustomers.filter(
-    (c) => c.status === "active",
+  useEffect(() => {
+    const handleCRMUpdate = () => refreshAnalytics();
+
+    const handlePricingUpdate = () => refreshAnalytics();
+
+    const handleOrdersUpdate = () => refreshAnalytics();
+
+    const handleWindowFocus = () => refreshAnalytics();
+
+    window.addEventListener(
+      "crm:customers-updated",
+      handleCRMUpdate,
+    );
+
+    window.addEventListener(
+      "pricing-updated",
+      handlePricingUpdate,
+    );
+
+    window.addEventListener(
+      "orders-updated",
+      handleOrdersUpdate,
+    );
+
+    window.addEventListener(
+      "focus",
+      handleWindowFocus,
+    );
+
+    return () => {
+      window.removeEventListener(
+        "crm:customers-updated",
+        handleCRMUpdate,
+      );
+
+      window.removeEventListener(
+        "pricing-updated",
+        handlePricingUpdate,
+      );
+
+      window.removeEventListener(
+        "orders-updated",
+        handleOrdersUpdate,
+      );
+
+      window.removeEventListener(
+        "focus",
+        handleWindowFocus,
+      );
+    };
+  }, [refreshAnalytics]);
+
+  const {
+    customers: customerStats,
+    revenue: revenueStats,
+    plans: planStats,
+    revenueByMonth,
+    customerStatus,
+    raw,
+  } = analytics;
+
+  // ==================================================
+  // FILTERS
+  // ==================================================
+
+  const customers = useMemo(
+    () => raw?.customers || [],
+    [raw?.customers],
+  );
+
+  const [filterPlan, setFilterPlan] = useState("all");
+  const [filterStatus, setFilterStatus] = useState("all");
+
+  const filteredCustomers = useMemo(() => {
+    return customers.filter((customer) => {
+      const matchesPlan =
+        filterPlan === "all" ||
+        String(customer.planId || customer.plan || "").toLowerCase() ===
+          String(filterPlan).toLowerCase();
+
+      const matchesStatus =
+        filterStatus === "all" ||
+        String(customer.status || "").toLowerCase() ===
+          String(filterStatus).toLowerCase();
+
+      return matchesPlan && matchesStatus;
+    });
+  }, [customers, filterPlan, filterStatus]);
+
+  // ==================================================
+  // CALCULATIONS
+  // ==================================================
+
+  const totalRevenue = revenueStats.total;
+  const totalCustomers = customerStats.total;
+  const activeCustomers = customerStats.active;
+  const avgRevenue = revenueStats.averageOrderValue;
+  const revenueGrowth = revenueStats.growth;
+
+  const activePlans = planStats.filter(
+    (plan) => plan.customers > 0,
   ).length;
 
-
-
-  const avgRevenue =
-    totalCustomers > 0 ? Math.round(totalRevenue / totalCustomers) : 0;
-
-  const revenueGrowth =
-    totalCustomers > 0
-      ? Math.round((activeCustomers / totalCustomers) * 100)
-      : 0;
-
-const activePlans =
-  [
-    "Starter",
-    "Pro",
-    "Enterprise",
-  ].filter(
-    plan =>
-      filteredCustomers.some(
-        c => c.plan === plan
-      )
-  ).length;
+  // ==================================================
+  // PERFORMANCE CARDS
+  // ==================================================
 
   const performanceCards = [
     {
-      title: lang === "ar" ? "إجمالي الإيرادات" : "Total Revenue",
-      value: `$${totalRevenue}`,
-      isPositive: true,
-      icon: <DollarSign size={18} className="text-emerald-500" />,
+      title: t.salesAnalyticsPage.totalRevenue,
+      value: `$${totalRevenue.toLocaleString()}`,
+      icon: <DollarSign size={20} className="text-emerald-400" />,
+      borderAccent: "group-hover:border-emerald-500/30",
+      bgGradient: "from-emerald-500/10 via-emerald-500/5 to-transparent",
     },
-
     {
-      title: lang === "ar" ? "العملاء" : "Customers",
-      value: totalCustomers,
-      isPositive: true,
-      icon: <Users size={18} className="text-blue-500" />,
+      title: t.salesAnalyticsPage.customers,
+      value: totalCustomers.toLocaleString(),
+      icon: <Users size={20} className="text-blue-400" />,
+      borderAccent: "group-hover:border-blue-500/30",
+      bgGradient: "from-blue-500/10 via-blue-500/5 to-transparent",
     },
-
     {
-      title: lang === "ar" ? "العملاء النشطون" : "Active Users",
-      value: activeCustomers,
-      isPositive: true,
-      icon: <Activity size={18} className="text-green-500" />,
+      title: t.salesAnalyticsPage.activeUsers,
+      value: activeCustomers.toLocaleString(),
+      icon: <Activity size={20} className="text-indigo-400" />,
+      borderAccent: "group-hover:border-indigo-500/30",
+      bgGradient: "from-indigo-500/10 via-indigo-500/5 to-transparent",
     },
-
-{
-  title:
-    lang === "ar"
-      ? "الخطط المستخدمة"
-      : "Active Plans",
-
-  value: activePlans,
-
-  icon: (
-    <Building2
-      size={18}
-      className="text-violet-500"
-    />
-  ),
-},
-
     {
-      title: lang === "ar" ? "متوسط الإيراد" : "Avg Revenue",
-      value: `$${avgRevenue}`,
-      isPositive: true,
-      icon: <TrendingUp size={18} className="text-cyan-500" />,
+      title: t.salesAnalyticsPage.activePlans,
+      value: activePlans,
+      icon: <Building2 size={20} className="text-violet-400" />,
+      borderAccent: "group-hover:border-violet-500/30",
+      bgGradient: "from-violet-500/10 via-violet-500/5 to-transparent",
     },
-
     {
-      title: lang === "ar" ? "نمو المنصة" : "Growth",
-
+      title: t.salesAnalyticsPage.avgRevenue,
+      value: `$${avgRevenue.toLocaleString()}`,
+      icon: <TrendingUp size={20} className="text-cyan-400" />,
+      borderAccent: "group-hover:border-cyan-500/30",
+      bgGradient: "from-cyan-500/10 via-cyan-500/5 to-transparent",
+    },
+    {
+      title: t.salesAnalyticsPage.growth,
       value: `${revenueGrowth}%`,
-
-      isPositive: true,
-      icon: <BarChart3 size={18} className="text-amber-500" />,
+      icon: <BarChart3 size={20} className="text-amber-400" />,
+      borderAccent: "group-hover:border-amber-500/30",
+      bgGradient: "from-amber-500/10 via-amber-500/5 to-transparent",
     },
   ];
 
-  // بيانات الشارت الخطي (نمو الأرباح)
-  const revenueData = [
-    {
-      name: "Starter",
-      revenue: filteredCustomers
-        .filter((c) => c.plan === "Starter")
-        .reduce((sum, c) => sum + Number(c.revenue || 0), 0),
-    },
+  // ==================================================
+  // CHART DATA
+  // ==================================================
 
-    {
-      name: "Pro",
-      revenue: filteredCustomers
-        .filter((c) => c.plan === "Pro")
-        .reduce((sum, c) => sum + Number(c.revenue || 0), 0),
-    },
+  const revenueData = planStats.map((plan) => ({
+    name:
+      typeof plan.name === "object"
+        ? plan.name?.[lang] || plan.name?.en || plan.name?.ar || plan.id
+        : plan.name || plan.id,
+    revenue: plan.revenue,
+  }));
 
-    {
-      name: "Enterprise",
-      revenue: filteredCustomers
-        .filter((c) => c.plan === "Enterprise")
-        .reduce((sum, c) => sum + Number(c.revenue || 0), 0),
-    },
-  ];
+  const chartCustomerStatusData = customerStatus.map((item) => ({
+    ...item,
+    name:
+      item.name === "Active"
+        ? t.salesAnalyticsPage.active
+        : item.name === "Pending"
+          ? t.salesAnalyticsPage.pending
+          : t.salesAnalyticsPage.canceled,
+  }));
 
-  // بيانات الشارت الشريطي (المقارنة)
-  const acquisitionData = [
-    {
-      name: "Customers",
-
-      Active: filteredCustomers.filter((c) => c.status === "active").length,
-
-      Pending: filteredCustomers.filter((c) => c.status === "pending").length,
-
-      Canceled: filteredCustomers.filter((c) => c.status === "canceled").length,
-    },
-  ];
-  const topPlans = ["Starter", "Pro", "Enterprise"]
-    .map((plan) => {
-      const planCustomers = filteredCustomers.filter((c) => c.plan === plan);
-
-      const revenue = planCustomers.reduce(
-        (sum, c) => sum + Number(c.revenue || 0),
-        0,
-      );
-
-      return {
-        name: plan,
-
-        sales: planCustomers.length,
-
-        revenue: `$${revenue}`,
-
-        revenueNumber: revenue,
-
+  const topPlans = useMemo(() => {
+    return [...planStats]
+      .sort((a, b) => b.revenue - a.revenue)
+      .map((plan) => ({
+        ...plan,
+        displayName:
+          typeof plan.name === "object"
+            ? plan.name?.[lang] || plan.name?.en || plan.name?.ar || plan.id
+            : plan.name || plan.id,
         share:
           totalRevenue > 0
-            ? `${Math.round((revenue / totalRevenue) * 100)}%`
-            : "0%",
-      };
-    })
-    .sort((a, b) => b.revenueNumber - a.revenueNumber);
+            ? (plan.revenue / totalRevenue) * 100
+            : 0,
+      }));
+  }, [planStats, totalRevenue, lang]);
 
-  const pieData = [
-    {
-      name: "Starter",
-      value: filteredCustomers.filter((c) => c.plan === "Starter").length,
-    },
+  const monthlyRevenueData = revenueByMonth.map((item) => ({
+    month: item.month,
+    revenue: Number(item.revenue) || 0,
+  }));
 
-    {
-      name: "Pro",
-      value: filteredCustomers.filter((c) => c.plan === "Pro").length,
-    },
+  const pieData = planStats
+    .filter((plan) => plan.customers > 0)
+    .map((plan) => ({
+      name:
+        typeof plan.name === "object"
+          ? plan.name?.[lang] || plan.name?.en || plan.name?.ar || plan.id
+          : plan.name || plan.id,
+      value: plan.customers,
+    }));
 
-    {
-      name: "Enterprise",
-      value: filteredCustomers.filter((c) => c.plan === "Enterprise").length,
-    },
-  ];
+  const bestPlan = topPlans.length > 0 ? topPlans[0] : null;
 
-  const totalPlans = pieData.reduce((sum, item) => sum + item.value, 0);
+  const totalUsersByPlan = pieData.reduce(
+    (sum, item) => sum + item.value,
+    0,
+  );
 
-  const activeRate =
-    totalCustomers > 0
-      ? Math.round((activeCustomers / totalCustomers) * 100)
-      : 0;
-
-  const bestPlan = [...topPlans].sort(
-    (a, b) =>
-      Number(b.revenue.replace("$", "")) - Number(a.revenue.replace("$", "")),
-  )[0];
+  const activeRate = customerStats.activeRate;
 
   const totalPending = filteredCustomers.filter(
-    (c) => c.status === "pending",
+    (customer) =>
+      String(customer.status || "").toLowerCase() === "pending",
   ).length;
 
-  const totalCanceled = filteredCustomers.filter(
-    (c) => c.status === "canceled",
+  const totalCanceled = filteredCustomers.filter((customer) =>
+    ["canceled", "cancelled"].includes(
+      String(customer.status || "").toLowerCase(),
+    ),
   ).length;
+
+  // ==================================================
+  // INSIGHTS
+  // ==================================================
 
   const insights = [
     {
-      title: lang === "ar" ? "معدل النشاط" : "Active Rate",
-
+      title: t.salesAnalyticsPage.activeRate,
       value: `${activeRate}%`,
-       icon: <Gauge size={18} />,
+      icon: <Gauge size={18} />,
+      color: "text-emerald-500 dark:text-emerald-400",
+      bg: "bg-emerald-500/10",
     },
-
     {
-      title: lang === "ar" ? "أفضل خطة" : "Best Plan",
-
-      value: bestPlan?.name || "-",
-       icon: <Crown size={18} />,
+      title: t.salesAnalyticsPage.bestPlan,
+      value: bestPlan?.displayName || "-",
+      icon: <Crown size={18} />,
+      color: "text-indigo-500 dark:text-indigo-400",
+      bg: "bg-indigo-500/10",
     },
-
     {
-      title: lang === "ar" ? "قيد الانتظار" : "Pending",
-
+      title: t.salesAnalyticsPage.pendingUsers,
       value: totalPending,
       icon: <Clock3 size={18} />,
+      color: "text-amber-500 dark:text-amber-400",
+      bg: "bg-amber-500/10",
     },
-
     {
-      title: lang === "ar" ? "ملغية" : "Canceled",
-
+      title: t.salesAnalyticsPage.canceledUsers,
       value: totalCanceled,
-       icon: <XCircle size={18} />,
+      icon: <XCircle size={18} />,
+      color: "text-rose-500 dark:text-rose-400",
+      bg: "bg-rose-500/10",
     },
   ];
 
-  if (customers.length === 0) {
+  // ==================================================
+  // EMPTY STATE
+  // ==================================================
+
+  const hasAnalyticsData =
+    customers.length > 0 || raw?.orders?.length > 0;
+
+  if (!hasAnalyticsData) {
     return (
-      <div
-        className="
-      flex
-      flex-col
-      items-center
-      justify-center
-      py-32
-      text-center
-      "
-      >
-        <h2 className="text-2xl font-bold mb-3">
-          {lang === "ar" ? "لا توجد بيانات حالياً" : "No Analytics Data Yet"}
+      <div className="flex flex-col items-center justify-center py-32 text-center backdrop-blur-xl bg-white/40 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl shadow-sm">
+        <h2 className="text-2xl font-bold mb-2 bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+          {t.salesAnalyticsPage.noData}
         </h2>
 
-        <p className="text-slate-500">
-          {lang === "ar"
-            ? "أضف عملاء من CRM لرؤية التحليلات"
-            : "Add customers from CRM to see analytics."}
+        <p className="text-slate-500 dark:text-slate-400 text-sm max-w-sm">
+          {t.salesAnalyticsPage.noDataSubtitle}
         </p>
       </div>
     );
   }
 
-  const chartGrid = document.documentElement.classList.contains("dark")
-    ? "rgba(255,255,255,.08)"
-    : "rgba(0,0,0,.05)";
+  // ==================================================
+  // CHART STYLING
+  // ==================================================
 
-  const chartText = document.documentElement.classList.contains("dark")
-    ? "#cbd5e1"
-    : "#64748b";
+  const isDark =
+    typeof document !== "undefined" &&
+    document.documentElement.classList.contains("dark");
 
-  const COLORS = ["#6366f1", "#8b5cf6", "#06b6d4"];
+  const chartGrid = isDark
+    ? "rgba(255,255,255,0.06)"
+    : "rgba(0,0,0,0.05)";
+
+  const chartText = isDark ? "#94a3b8" : "#64748b";
+
+  const COLORS = [
+    "#6366f1",
+    "#8b5cf6",
+    "#06b6d4",
+    "#ec4899",
+    "#10b981",
+  ];
+
+  // ==================================================
+  // RENDER
+  // ==================================================
 
   return (
-    <div className="space-y-7 animate-fade-in pb-10">
-      {/* 1️⃣ الهيدر العلوي */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-8 animate-fade-in pb-12 text-slate-900 dark:text-slate-100 max-w-[1600px] mx-auto">
+
+      {/* Page Header */}
+
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
-            {lang === "ar"
-              ? "التحليلات المالية والمبيعات"
-              : "Financial Analytics"}
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold mb-2">
+            <Sparkles size={14} /> Analytics Dashboard
+          </div>
+
+          <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+            {t.salesAnalyticsPage.title}
           </h1>
-          <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>
-            {lang === "ar"
-              ? "تتبع نمو الإيرادات، خطط الاشتراكات، والصحة المالية لمنصتك."
-              : "Track revenue trajectories, cohort retention, and platform fiscal health."}
+
+          <p className="text-sm mt-1 text-slate-500 dark:text-slate-400">
+            {t.salesAnalyticsPage.subtitle}
           </p>
         </div>
-      </div>
-      <div
-        className="
-flex
-flex-col
-lg:flex-row
-lg:items-center
-lg:justify-between
-gap-4
-mb-6
-"
-      >
-        <div className="flex flex-wrap gap-3">
-          <select
-            value={selectedPlan}
-            onChange={(e) => setSelectedPlan(e.target.value)}
-            className="
-px-3
-py-2
-rounded-xl
-border
-bg-white
-dark:bg-slate-900
-text-slate-700
-dark:text-slate-200
-border-slate-300
-dark:border-slate-700
-shadow-sm
-focus:outline-none
-focus:ring-2
-focus:ring-indigo-500/30
-"
-          >
-            <option value="all">All Plans</option>
-            <option value="Starter">Starter</option>
-            <option value="Pro">Pro</option>
-            <option value="Enterprise">Enterprise</option>
-          </select>
 
-          <select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-            className="
-px-3
-py-2
-rounded-xl
-border
-bg-white
-dark:bg-slate-900
-text-slate-700
-dark:text-slate-200
-border-slate-300
-dark:border-slate-700
-shadow-sm
-focus:outline-none
-focus:ring-2
-focus:ring-indigo-500/30
-"
-          >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="pending">Pending</option>
-            <option value="canceled">Canceled</option>
-          </select>
-        </div>
-      </div>
+        {/* Filters */}
 
-      {/* =========================================
-    STATS CARDS
-========================================= */}
-      <div
-        className="
-  rounded-3xl
-  border
-  p-6
-  space-y-6
-  "
-        style={{
-          background: "var(--bg-card)",
-          borderColor: "var(--border)",
-        }}
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-bold">
-              {lang === "ar" ? "ملخص الأداء" : "Performance Overview"}
-            </h2>
-
-            <p className="text-sm text-slate-500">KPI Metrics</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 uppercase tracking-wider mr-1">
+            <Filter size={14} /> Filters:
           </div>
+
+          <select
+            value={filterPlan}
+            onChange={(e) => setFilterPlan(e.target.value)}
+            className="px-4 py-2.5 rounded-2xl border bg-white dark:bg-slate-900/90 text-sm font-medium text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all cursor-pointer"
+          >
+            <option value="all">
+              {t.salesAnalyticsPage.allPlans}
+            </option>
+
+            {planStats.map((plan) => (
+              <option key={plan.id} value={plan.id}>
+                {typeof plan.name === "object"
+                  ? plan.name?.[lang] || plan.name?.en || plan.id
+                  : plan.name || plan.id}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className="px-4 py-2.5 rounded-2xl border bg-white dark:bg-slate-900/90 text-sm font-medium text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all cursor-pointer"
+          >
+            <option value="all">
+              {t.salesAnalyticsPage.allStatus}
+            </option>
+
+            <option value="active">
+              {t.salesAnalyticsPage.active}
+            </option>
+
+            <option value="pending">
+              {t.salesAnalyticsPage.pending}
+            </option>
+
+            <option value="canceled">
+              {t.salesAnalyticsPage.canceled}
+            </option>
+          </select>
         </div>
-<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      </div>
+
+      {/* Performance Overview */}
+
+      <div className="space-y-4">
+        <h2 className="text-lg font-bold text-slate-800 dark:text-slate-200 px-1">
+          {t.salesAnalyticsPage.performanceOverview}
+        </h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {performanceCards.map((card, idx) => (
             <div
               key={idx}
-              className="
-      relative
-      overflow-hidden
-      rounded-3xl
-      border
-      p-5
-      transition-all
-      duration-300
-      hover:-translate-y-1
-      hover:shadow-xl
-      "
-              style={{
-                background: "var(--bg-card)",
-                borderColor: "var(--border)",
-              }}
+              className={`relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${card.borderAccent} group`}
             >
-              <div className="absolute top-0 right-0 w-24 h-24 rounded-full bg-indigo-500/10 blur-2xl" />
+              <div
+                className={`absolute inset-0 bg-gradient-to-br ${card.bgGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
+              />
 
-             <div className="flex items-center justify-between">
+              <div className="relative z-10 flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  {card.title}
+                </span>
 
-  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-    {card.title}
-  </p>
-
-  <div
-    className="
-    h-10
-    w-10
-    rounded-xl
-    flex
-    items-center
-    justify-center
-    bg-slate-500/10
-    "
-  >
-    {card.icon}
-  </div>
-
-</div>
-
-              <h2 className="text-3xl font-bold mt-3 text-slate-900 dark:text-white">
-                {card.value}
-              </h2>
-
-              {card.change && (
-                <div className="mt-3">
-                  <span className="px-2 py-1 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-500">
-                    {card.change}
-                  </span>
+                <div className="h-10 w-10 rounded-2xl flex items-center justify-center bg-slate-100 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-700/50 shadow-inner">
+                  {card.icon}
                 </div>
-              )}
+              </div>
+
+              <div className="relative z-10 mt-4 flex items-baseline justify-between">
+                <h3 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                  {card.value}
+                </h3>
+              </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* =========================================
-       charts
-========================================= */}
+      {/* Monthly Revenue */}
 
-      {/* 3️⃣ سيكشن الرسوم البيانية الحية (Dynamic Charts) */}
-     <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        {/* المخطط الخطي المساحي المتدرج */}
-        <div
-          className="p-6 rounded-3xl border shadow-sm flex flex-col justify-between"
-          style={{ background: "var(--bg-card)", borderColor: "var(--border)" }}
-        >
-          <div className="mb-6">
-            <h3 className="font-bold text-base text-slate-800 dark:text-slate-200">
-              {lang === "ar"
-                ? "صافي تدفق الإيرادات (MRR Growth)"
-                : "Revenue By Plan"}
+      <div className="p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-2">
+          <div>
+            <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100">
+              {t.salesAnalyticsPage.monthlyRevenue}
             </h3>
+
+            <p className="text-xs text-slate-400">
+              {t.salesAnalyticsPage.monthlyRevenueSubtitle}
+            </p>
+          </div>
+        </div>
+
+        <div className="w-full h-80 text-xs font-medium">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart
+              data={monthlyRevenueData}
+              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+            >
+              <defs>
+                <linearGradient
+                  id="monthlyRevenueGradient"
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#6366f1" stopOpacity={0.0} />
+                </linearGradient>
+              </defs>
+
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke={chartGrid}
+              />
+
+              <XAxis
+                dataKey="month"
+                stroke={chartText}
+                tickLine={false}
+                axisLine={false}
+              />
+
+              <YAxis
+                stroke={chartText}
+                tickLine={false}
+                axisLine={false}
+              />
+
+              <Tooltip
+                formatter={(value) => [
+                  `$${value.toLocaleString()}`,
+                  t.salesAnalyticsPage.revenue,
+                ]}
+                contentStyle={{
+                  background: isDark
+                    ? "rgba(15, 23, 42, 0.9)"
+                    : "rgba(255, 255, 255, 0.9)",
+                  borderColor: isDark
+                    ? "rgba(255,255,255,0.1)"
+                    : "rgba(0,0,0,0.08)",
+                  backdropFilter: "blur(12px)",
+                  borderRadius: "16px",
+                  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1)",
+                }}
+              />
+
+              <Area
+                type="monotone"
+                dataKey="revenue"
+                stroke="#6366f1"
+                strokeWidth={3}
+                fillOpacity={1}
+                fill="url(#monthlyRevenueGradient)"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Secondary Charts */}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        {/* Revenue by Plan */}
+
+        <div className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 shadow-sm flex flex-col justify-between">
+          <div className="mb-4">
+            <h3 className="font-bold text-base text-slate-800 dark:text-slate-200">
+              {t.salesAnalyticsPage.revenueByPlan}
+            </h3>
+
             <p className="text-xs text-slate-400 mt-0.5">
-              {lang === "ar"
-                ? "معدل الصعود المالي شهرياً"
-                : "Monthly compounding revenue velocity"}
+              {t.salesAnalyticsPage.revenueByPlanSubtitle}
             </p>
           </div>
 
@@ -490,42 +573,58 @@ focus:ring-indigo-500/30
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={revenueData}
-                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                margin={{ top: 10, right: 5, left: -25, bottom: 0 }}
               >
+                <defs>
+                  <linearGradient
+                    id="colorRevenue"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
                   stroke={chartGrid}
                 />
 
-                <XAxis dataKey="name" stroke={chartText} tickLine={false} />
-
-                <YAxis stroke={chartText} tickLine={false} />
-                <defs>
-                  <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="rgba(0,0,0,0.05)"
+                <XAxis
+                  dataKey="name"
+                  stroke={chartText}
+                  tickLine={false}
+                  axisLine={false}
                 />
-                <XAxis dataKey="name" stroke="#94a3b8" tickLine={false} />
-                <YAxis stroke="#94a3b8" tickLine={false} />
+
+                <YAxis
+                  stroke={chartText}
+                  tickLine={false}
+                  axisLine={false}
+                />
+
                 <Tooltip
                   contentStyle={{
-                    background: "var(--bg-card)",
-                    borderColor: "var(--border)",
-                    borderRadius: "12px",
+                    background: isDark
+                      ? "rgba(15, 23, 42, 0.9)"
+                      : "rgba(255, 255, 255, 0.9)",
+                    borderColor: isDark
+                      ? "rgba(255,255,255,0.1)"
+                      : "rgba(0,0,0,0.08)",
+                    backdropFilter: "blur(12px)",
+                    borderRadius: "16px",
                   }}
                 />
+
                 <Area
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#4f46e5"
-                  strokeWidth={3}
+                  stroke="#8b5cf6"
+                  strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#colorRevenue)"
                 />
@@ -533,83 +632,90 @@ focus:ring-indigo-500/30
             </ResponsiveContainer>
           </div>
         </div>
-        <div
-          className="
-p-6
-rounded-3xl
-border
-shadow-sm
-"
-          style={{
-            background: "var(--bg-card)",
-            borderColor: "var(--border)",
-          }}
-        >
-          <h3 className="font-bold mb-6">
-            {lang === "ar" ? "توزيع الخطط" : "Plan Distribution"}
-          </h3>
 
-          <ResponsiveContainer width="100%" height={250}>
-            <PieChart>
-              <Legend />
-              <Pie
-                data={pieData}
-                dataKey="value"
-                innerRadius={60}
-                outerRadius={95}
-                paddingAngle={4}
-                cornerRadius={8}
-                stroke="transparent"
-                nameKey="name"
-                label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
-              >
-                {pieData.map((entry, index) => (
-                  <Cell key={index} fill={COLORS[index]} stroke="transparent" />
-                ))}
-              </Pie>
+        {/* Plan Distribution */}
 
-              <Tooltip />
-<text
-  x="50%"
-  y="50%"
-  textAnchor="middle"
-  dominantBaseline="middle"
-  className="fill-slate-800 dark:fill-white"
->
-  <tspan x="50%" dy="-5" fontSize="24" fontWeight="700">
-    {totalPlans}
-  </tspan>
-  <tspan x="50%" dy="20" fontSize="12">
-    Plans
-  </tspan>
-</text>
-            </PieChart>
-          </ResponsiveContainer>
+        <div className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 className="font-bold text-base text-slate-800 dark:text-slate-200">
+              {t.salesAnalyticsPage.planDistribution}
+            </h3>
+
+            <p className="text-xs text-slate-400 mt-0.5">
+              {t.salesAnalyticsPage.planDistributionSubtitle}
+            </p>
+          </div>
+
+          <div className="relative flex justify-center items-center h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Legend
+                  iconType="circle"
+                  wrapperStyle={{ bottom: -5, fontSize: "11px" }}
+                />
+
+                <Pie
+                  data={pieData}
+                  dataKey="value"
+                  innerRadius={65}
+                  outerRadius={88}
+                  paddingAngle={6}
+                  cornerRadius={8}
+                  stroke={isDark ? "#0f172a" : "#ffffff"}
+                  strokeWidth={3}
+                  nameKey="name"
+                >
+                  {pieData.map((_, index) => (
+                    <Cell
+                      key={index}
+                      fill={COLORS[index % COLORS.length]}
+                    />
+                  ))}
+                </Pie>
+
+                <Tooltip
+                  contentStyle={{
+                    background: isDark
+                      ? "rgba(15, 23, 42, 0.9)"
+                      : "rgba(255, 255, 255, 0.9)",
+                    backdropFilter: "blur(12px)",
+                    borderRadius: "12px",
+                    border: "none",
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+
+            <div className="absolute flex flex-col items-center justify-center pointer-events-none">
+              <span className="text-3xl font-black text-slate-900 dark:text-white">
+                {totalUsersByPlan.toLocaleString()}
+              </span>
+
+              <span className="text-[10px] tracking-wider uppercase text-slate-400 font-semibold">
+                {t.salesAnalyticsPage.totalUsers}
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* المخطط الشريطي للمقارنة */}
-        <div
-          className="p-6 rounded-3xl border shadow-sm flex flex-col justify-between"
-          style={{ background: "var(--bg-card)", borderColor: "var(--border)" }}
-        >
-          <div className="mb-6">
+        {/* Customer Status */}
+
+        <div className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 shadow-sm flex flex-col justify-between">
+          <div className="mb-4">
             <h3 className="font-bold text-base text-slate-800 dark:text-slate-200">
-              {lang === "ar"
-                ? "نوعية الاشتراكات الجدد ضد التجديد"
-                : "Customer Status Distribution"}
+              {t.salesAnalyticsPage.customerStatus}
             </h3>
+
             <p className="text-xs text-slate-400 mt-0.5">
-              {lang === "ar"
-                ? "تحليل نسبة الاحتفاظ بالعملاء وطبيعة البيع"
-                : "Retention vs acquisition analysis"}
+              {t.salesAnalyticsPage.customerStatusSubtitle}
             </p>
           </div>
 
           <div className="w-full h-64 text-xs font-medium">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={acquisitionData}
-                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                data={chartCustomerStatusData}
+                margin={{ top: 10, right: 5, left: -25, bottom: 0 }}
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
@@ -617,206 +723,229 @@ shadow-sm
                   stroke={chartGrid}
                 />
 
-                <XAxis dataKey="name" stroke={chartText} tickLine={false} />
-
-                <YAxis stroke={chartText} tickLine={false} />
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="rgba(0,0,0,0.05)"
+                <XAxis
+                  dataKey="name"
+                  stroke={chartText}
+                  tickLine={false}
+                  axisLine={false}
                 />
-                <XAxis dataKey="name" stroke="#94a3b8" tickLine={false} />
-                <YAxis stroke="#94a3b8" tickLine={false} />
+
+                <YAxis
+                  stroke={chartText}
+                  tickLine={false}
+                  axisLine={false}
+                />
+
                 <Tooltip
                   contentStyle={{
-                    background: "var(--bg-card)",
-                    borderColor: "var(--border)",
-                    borderRadius: "12px",
+                    background: isDark
+                      ? "rgba(15, 23, 42, 0.9)"
+                      : "rgba(255, 255, 255, 0.9)",
+                    backdropFilter: "blur(12px)",
+                    borderRadius: "16px",
+                    borderColor: "transparent",
                   }}
                 />
-                <Legend
-                  iconType="circle"
-                  wrapperStyle={{ paddingTop: "10px" }}
+
+                <Bar
+                  dataKey="value"
+                  fill="#06b6d4"
+                  radius={[6, 6, 0, 0]}
+                  barSize={28}
                 />
-                <Bar dataKey="Active" fill="#10b981" />
-
-                <Bar dataKey="Pending" fill="#f59e0b" />
-
-                <Bar dataKey="Canceled" fill="#ef4444" />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
       </div>
 
-      {/* =========================================
- BUSINESS INSIGHTS
-========================================= */}
+      {/* Insights Grid */}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-        {insights.map((item, index) => {
-          const colors = [
-            "text-emerald-500",
-            "text-indigo-500",
-            "text-amber-500",
-            "text-red-500",
-          ];
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {insights.map((item, index) => (
+          <div
+            key={index}
+            className="backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-5 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+          >
+            <div className="flex justify-between items-start">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  {item.title}
+                </p>
 
-          return (
+                <h3
+                  className={`text-2xl font-bold mt-2 tracking-tight ${item.color}`}
+                >
+                  {item.value}
+                </h3>
+              </div>
+
+              <div
+                className={`h-10 w-10 rounded-2xl flex items-center justify-center ${item.bg} ${item.color}`}
+              >
+                {item.icon}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Top Plans Table */}
+
+      <div className="backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden shadow-sm">
+        <div className="p-6 border-b border-slate-200/60 dark:border-slate-800/60">
+          <h3 className="font-bold text-lg text-slate-900 dark:text-white">
+            {t.salesAnalyticsPage.topPlans}
+          </h3>
+
+          <p className="text-xs text-slate-400 mt-0.5">
+            {t.salesAnalyticsPage.topPlansSubtitle}
+          </p>
+        </div>
+
+        {/* Desktop Table */}
+
+        <div className="hidden sm:block overflow-x-auto">
+          <table
+            className={`w-full text-sm ${
+              lang === "ar" ? "text-right" : "text-left"
+            }`}
+          >
+            <thead>
+              <tr className="text-xs text-slate-400 font-semibold border-b border-slate-200/40 dark:border-slate-800/40 bg-slate-500/5">
+                <th className="p-4 uppercase tracking-wider">
+                  {t.salesAnalyticsPage.plan}
+                </th>
+
+                <th className="p-4 uppercase tracking-wider">
+                  {t.salesAnalyticsPage.customers}
+                </th>
+
+                <th className="p-4 uppercase tracking-wider">
+                  {t.salesAnalyticsPage.revenue}
+                </th>
+
+                <th className="p-4 uppercase tracking-wider">
+                  {t.salesAnalyticsPage.share}
+                </th>
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-slate-200/40 dark:divide-slate-800/40">
+              {topPlans.map((plan, index) => (
+                <tr
+                  key={index}
+                  className="hover:bg-slate-500/5 transition-colors"
+                >
+                  <td className="p-4 font-medium">
+                    <span className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 inline-flex items-center border border-slate-200/60 dark:border-slate-700/60">
+                      {plan.displayName}
+
+                      {index === 0 && (
+                        <span
+                          className={`${
+                            lang === "ar" ? "mr-2" : "ml-2"
+                          } px-2 py-0.5 text-[10px] font-extrabold rounded-md bg-emerald-500/10 text-emerald-500 border border-emerald-500/20`}
+                        >
+                          {t.salesAnalyticsPage.leader}
+                        </span>
+                      )}
+                    </span>
+                  </td>
+
+                  <td className="p-4 text-slate-600 dark:text-slate-300 font-medium">
+                    {plan.customers.toLocaleString()}
+                  </td>
+
+                  <td className="p-4 font-bold text-indigo-600 dark:text-indigo-400">
+                    ${plan.revenue.toLocaleString()}
+                  </td>
+
+                  <td className="p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-28 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full"
+                          style={{
+                            width: `${plan.share.toFixed(0)}%`,
+                          }}
+                        />
+                      </div>
+
+                      <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                        {plan.share.toFixed(0)}%
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Mobile View */}
+
+        <div className="block sm:hidden divide-y divide-slate-200/40 dark:divide-slate-800/40">
+          {topPlans.map((plan, index) => (
             <div
               key={index}
-              className="
-      rounded-3xl
-      border
-      p-6
-      shadow-sm
-      "
-              style={{
-                background: "var(--bg-card)",
-                borderColor: "var(--border)",
-              }}
+              className="p-5 space-y-3 text-sm"
             >
-<div className="flex justify-between items-start">
+              <div className="flex justify-between items-center">
+                <span className="text-xs text-slate-400 font-medium">
+                  {t.salesAnalyticsPage.plan}
+                </span>
 
-  <div>
-
-    <p className="text-sm text-slate-500">
-      {item.title}
-    </p>
-
-    <h2
-      className={`
-      text-3xl
-      font-bold
-      mt-3
-      ${colors[index]}
-      `}
-    >
-      {item.value}
-    </h2>
-
-  </div>
-
-  <div
-    className="
-    h-11
-    w-11
-    rounded-xl
-    flex
-    items-center
-    justify-center
-    bg-slate-500/10
-    text-slate-500
-    "
-  >
-    {item.icon}
-  </div>
-
-</div>
-            </div>
-          );
-        })}
-      </div>
-
-{/* =========================================
-    TOP PLANS TABLE
-========================================= */}
-<div
-  className="rounded-3xl border overflow-hidden"
-  style={{
-    background: "var(--bg-card)",
-    borderColor: "var(--border)",
-  }}
->
-  <div className="p-6 border-b" style={{ borderColor: "var(--border)" }}>
-    <h3 className="font-bold text-lg">
-      {lang === "ar" ? "أفضل الخطط" : "Top Performing Plans"}
-    </h3>
-    <p className="text-sm text-slate-500 mt-1">
-      {lang === "ar" ? "تفاصيل أداء كل خطة" : "Performance breakdown by subscription plan"}
-    </p>
-  </div>
-
-  {/* الجدول العادي: يظهر من شاشات sm فما فوق ويختفي في الموبايل */}
-  <div className="hidden sm:block overflow-x-auto">
-    <table className={`w-full text-sm ${lang === "ar" ? "text-right" : "text-left"}`}>
-      <thead>
-        <tr className="text-sm" style={{ background: "rgba(99,102,241,.05)" }}>
-          <th className="p-4">{lang === "ar" ? "الخطة" : "Plan"}</th>
-          <th className="p-4">{lang === "ar" ? "العملاء" : "Customers"}</th>
-          <th className="p-4">{lang === "ar" ? "الإيراد" : "Revenue"}</th>
-          <th className="p-4">{lang === "ar" ? "الحصة" : "Share"}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {topPlans.map((plan, index) => (
-          <tr
-            key={index}
-            className="border-t hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
-            style={{ borderColor: "var(--border)" }}
-          >
-            <td className="p-4">
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-500 inline-flex items-center">
-                {plan.name}
-                {index === 0 && (
-                  <span className={`${lang === "ar" ? "mr-2" : "ml-2"} px-2 py-1 text-[10px] rounded-full bg-emerald-500/10 text-emerald-500`}>
-                    TOP
-                  </span>
-                )}
-              </span>
-            </td>
-            <td className="p-4">{plan.sales}</td>
-            <td className="p-4 font-bold text-indigo-500">{plan.revenue}</td>
-            <td className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="w-24 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                  <div className="h-full bg-indigo-500" style={{ width: plan.share }} />
-                </div>
-                <span className="text-xs font-semibold">{plan.share}</span>
+                <span className="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-700/60">
+                  {plan.displayName}
+                </span>
               </div>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
 
-  {/* كروت الموبايل: تظهر في الموبايل وتختفي في الشاشات الأكبر */}
-  <div className="block sm:hidden divide-y divide-slate-100 dark:divide-slate-800">
-    {topPlans.map((plan, index) => (
-      <div key={index} className="p-5 space-y-3 text-sm">
-        <div className="flex justify-between items-center">
-          <span className="font-medium text-slate-500">{lang === "ar" ? "الخطة" : "Plan"}</span>
-          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-500 inline-flex items-center">
-            {plan.name}
-            {index === 0 && (
-              <span className="mr-2 px-1.5 py-0.5 text-[9px] rounded-full bg-emerald-500/10 text-emerald-500">TOP</span>
-            )}
-          </span>
-        </div>
-        <div className="flex justify-between items-center">
-          <span className="font-medium text-slate-500">{lang === "ar" ? "العملاء" : "Customers"}</span>
-          <span className="font-semibold text-slate-700 dark:text-slate-300">{plan.sales}</span>
-        </div>
-        <div className="flex justify-between items-center">
-          <span className="font-medium text-slate-500">{lang === "ar" ? "الإيراد" : "Revenue"}</span>
-          <span className="font-bold text-indigo-500">{plan.revenue}</span>
-        </div>
-        <div className="flex justify-between items-center">
-          <span className="font-medium text-slate-500">{lang === "ar" ? "الحصة" : "Share"}</span>
-          <div className="flex items-center gap-2">
-            <div className="w-20 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-              <div className="h-full bg-indigo-500" style={{ width: plan.share }} />
+              <div className="flex justify-between items-center">
+                <span className="text-xs text-slate-400 font-medium">
+                  {t.salesAnalyticsPage.customers}
+                </span>
+
+                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  {plan.customers}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center">
+                <span className="text-xs text-slate-400 font-medium">
+                  {t.salesAnalyticsPage.revenue}
+                </span>
+
+                <span className="font-bold text-indigo-500">
+                  ${plan.revenue}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center">
+                <span className="text-xs text-slate-400 font-medium">
+                  {t.salesAnalyticsPage.share}
+                </span>
+
+                <div className="flex items-center gap-2">
+                  <div className="w-20 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-indigo-500"
+                      style={{
+                        width: `${plan.share.toFixed(0)}%`,
+                      }}
+                    />
+                  </div>
+
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                    {plan.share.toFixed(0)}%
+                  </span>
+                </div>
+              </div>
             </div>
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{plan.share}</span>
-          </div>
+          ))}
         </div>
       </div>
-    ))}
-  </div>
-</div>
-      </div>
-  
+    </div>
   );
 }
 

@@ -1,18 +1,20 @@
-import mockProducts from "../data/mockProducts";
-
 const STORAGE_KEY = "products";
 
 export const getProducts = () => {
   const data = localStorage.getItem(STORAGE_KEY);
 
-  if (data) return JSON.parse(data);
+  if (!data) {
+    return [];
+  }
 
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(mockProducts)
-  );
+  try {
+    const parsed = JSON.parse(data);
 
-  return mockProducts;
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    console.error("Failed to parse products:", error);
+    return [];
+  }
 };
 
 export const addProduct = (product) => {

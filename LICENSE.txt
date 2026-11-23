@@ -1,0 +1,51 @@
+# SaaS Core Pro – Commercial License
+
+Copyright (c) 2026 Yousef Ahmed
+All Rights Reserved.
+
+## 1. License Grant
+
+Upon purchasing this template, the purchaser is granted a non-exclusive, non-transferable license to use and modify the source code in accordance with the license terms of the marketplace where the product was purchased.
+
+## 2. Permitted Uses
+
+The purchaser is allowed to:
+
+* Use the template in personal and commercial projects.
+* Modify and customize the source code.
+* Create a customized end product for personal use or a client.
+* Use the included components and UI elements within permitted end products.
+
+## 3. Restrictions
+
+The purchaser is NOT allowed to:
+
+* Resell, sublicense, or redistribute the original template or its source code.
+* Publish or upload the template, in whole or in substantial part, to another marketplace.
+* Share, distribute, or provide the source code to unauthorized third parties.
+* Claim ownership or authorship of the original template.
+* Create a competing template for resale using the original source code.
+
+## 4. Ownership and Intellectual Property
+
+The original template, source code, design, branding, and documentation remain the intellectual property of Yousef Ahmed.
+
+Purchasing this product does not transfer ownership of the original source code or intellectual property.
+
+## 5. Third-Party Components
+
+This product may include third-party libraries, frameworks, fonts, icons, or other resources.
+
+Such components remain subject to their respective licenses and terms of use.
+
+## 6. Disclaimer
+
+This template is provided "AS IS", without warranties of any kind, express or implied.
+
+The author is not responsible for damages or losses resulting from the use or misuse of this product.
+
+## 7. License Compliance
+
+Any use of this product outside the permissions granted by this license or the applicable marketplace license terms is prohibited.
+
+For questions regarding licensing, please contact the author through the official marketplace support channel.

@@ -1,0 +1,1 @@
+import { useContext } from "react"; import { IntegrationsContext } from "../context/integrations-context"; export default function useIntegrations() { return useContext(IntegrationsContext); }

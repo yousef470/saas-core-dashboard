@@ -1,289 +1,692 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
+
 import useTheme from "../hooks/useTheme";
+import useAuth from "../hooks/useAuth";
+
+import BillingHeader from "../components/dashboard-pages/billing/BillingHeader";
+import BillingOverview from "../components/dashboard-pages/billing/BillingOverview";
+import BillingGoals from "../components/dashboard-pages/billing/BillingGoals";
+import BillingMetrics from "../components/dashboard-pages/billing/BillingMetrics";
+import BillingHistory from "../components/dashboard-pages/billing/BillingHistory";
+
+import BillingCardModal from "../components/dashboard-pages/billing/BillingCardModal";
+import WithdrawModal from "../components/dashboard-pages/billing/WithdrawModal";
+
+import { getRevenueStats } from "../services/crmService";
+import { getOrders } from "../services/orderService";
+
+import {
+  getBusinessGoals,
+  saveBusinessGoals,
+} from "../services/settingsService";
+
+import {
+  getWithdrawals,
+  addWithdrawal,
+  getTotalWithdrawals,
+} from "../services/billingService";
+
+import { mockAdminDashboardData } from "../data/mockAdminDashboardData";
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.05 },
+  },
+};
+
+const itemVariants = {
+  hidden: { y: 15, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: { type: "spring", stiffness: 100 },
+  },
+};
 
 function Billing() {
-  const { lang } = useTheme();
-return (
-  <motion.div
-    initial={{ opacity: 0, y: 10 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.4 }}
-    className={`space-y-8 ${lang === "ar" ? "text-right" : "text-left"}`} dir={lang === "ar" ? "rtl" : "ltr"}
-  >
-    <div>
-      <h1 className="text-2xl font-bold tracking-tight">
-        {lang === "ar"
-          ? "الاشتراكات والفواتير"
-          : "Billing & Subscription"}
-      </h1>
+  const { lang, t } = useTheme();
+  const { user, users, isGuest } = useAuth();
 
-      <p
-        className="text-sm mt-1"
-        style={{ color: "var(--text-muted)" }}
-      >
-        {lang === "ar"
-          ? "إدارة اشتراكك الحالي وطرق الدفع وسجل الفواتير."
-          : "Manage your subscription, payment methods and billing history."}
-      </p>
-    </div>
+  const isGuestAdmin =
+    isGuest && user?.accountType === "owner" && user?.isDemo === true;
 
-    <div className="grid gap-6 lg:grid-cols-2">
-      {/* Current Plan */}
-      <div
-        className="p-6 rounded-3xl border backdrop-blur-xl"
-        style={{
-          background: "var(--bg-card)",
-          borderColor: "var(--border)",
-        }}
-      >
-        <h2 className="text-xl font-bold mb-6">
-          Current Plan
-        </h2>
+  // =========================================
+  // DATA SOURCES
+  // =========================================
 
-        <div className="space-y-5">
-          <div>
-            <p className="text-sm text-slate-500">
-              Plan
-            </p>
+  const sourceData = isGuestAdmin
+    ? mockAdminDashboardData
+    : null;
 
-            <h3 className="text-3xl font-black text-indigo-500">
-              Pro Plan
-            </h3>
-          </div>
+  const billingUsers = isGuestAdmin
+    ? sourceData.employees
+    : users || [];
 
-          <div>
-            <p className="text-sm text-slate-500">
-              Billing Cycle
-            </p>
+  const billingOrders = isGuestAdmin
+    ? sourceData.orders
+    : getOrders() || [];
 
-           <p className="font-semibold">
-  $49 / Month
-</p>
-          </div>
+  const billingCustomers = isGuestAdmin
+    ? sourceData.customers
+    : null;
 
-          <div>
-            <p className="text-sm text-slate-500">
-              Renewal Date
-            </p>
+  // =========================================
+  // BUSINESS GOALS
+  // =========================================
 
-            <p className="font-semibold">
-              June 15, 2026
-            </p>
-          </div>
+  const [goals, setGoals] = useState(() =>
+    isGuestAdmin
+      ? { ...sourceData.businessGoals }
+      : getBusinessGoals(),
+  );
 
-          <div>
-            <p className="text-sm text-slate-500">
-              Status
-            </p>
+  const handleSaveGoals = () => {
+    if (isGuestAdmin) {
+      setGoals({ ...goals });
+      return;
+    }
 
-            <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 text-sm">
-              Active
-            </span>
-          </div>
+    saveBusinessGoals(goals);
+    window.dispatchEvent(new Event("goalsUpdated"));
+  };
 
-          <div className="pt-2">
-  <p className="text-sm text-slate-500 mb-3">
-    Included Features
-  </p>
+  // =========================================
+  // USERS / EMPLOYEES
+  // =========================================
 
-  <div className="space-y-2 text-sm">
-    <div>✔ Unlimited Projects</div>
-    <div>✔ Unlimited Tasks</div>
-    <div>✔ Team Collaboration</div>
-    <div>✔ Priority Support</div>
-  </div>
-</div>
+  const activeStaffOnly = (billingUsers || []).filter(
+    (u) =>
+      u.status === "Active" &&
+      u.role?.toLowerCase() !== "owner",
+  );
 
-          <button className="w-full h-11 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition">
-            Upgrade Plan
-          </button>
-        </div>
-      </div>
+  // =========================================
+  // MODALS
+  // =========================================
 
-      {/* Payment Method */}
-      <div
-        className="p-6 rounded-3xl border backdrop-blur-xl"
-        style={{
-          background: "var(--bg-card)",
-          borderColor: "var(--border)",
-        }}
-      >
-        <h2 className="text-xl font-bold mb-6">
-          Payment Method
-        </h2>
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isWithdrawModalOpen, setIsWithdrawModalOpen] =
+    useState(false);
 
-        <div
-          className="p-5 rounded-2xl"
-          style={{
-            background: "var(--bg-main)",
-          }}
-        >
-          <p className="text-sm text-slate-500">
-            Primary Card
-          </p>
+  // =========================================
+  // WITHDRAWALS
+  // =========================================
 
-          <h3 className="text-lg font-bold mt-2">
-            Visa •••• 4242
-          </h3>
+  const [withdrawals, setWithdrawals] = useState(() =>
+    isGuestAdmin
+      ? [...sourceData.withdrawals]
+      : getWithdrawals(),
+  );
 
-          <p className="text-sm text-slate-500 mt-1">
-            Expires 12/28
-          </p>
+  // =========================================
+  // MERCHANT CARD
+  // =========================================
 
-          <button className="mt-5 text-indigo-500 font-medium">
-            Change Card
-          </button>
-        </div>
-      </div>
-    </div>
+  const [cardInfo, setCardInfo] = useState(() => {
+    if (isGuestAdmin) {
+      return { ...sourceData.merchantCard };
+    }
 
-    <div
-  className="p-6 rounded-3xl border backdrop-blur-xl"
-  style={{
-    background: "var(--bg-card)",
-    borderColor: "var(--border)",
-  }}
->
-  <h2 className="text-xl font-bold mb-6">
-    Next Payment
-  </h2>
+    const savedCard = localStorage.getItem("saas_merchant_card");
 
-  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div>
-      <p className="text-sm text-slate-500">
-        Upcoming Charge
-      </p>
+    return savedCard
+      ? JSON.parse(savedCard)
+      : {
+          number: "4242 4242 4242 4242",
+          expiry: "12/28",
+        };
+  });
 
-      <h3 className="text-3xl font-black text-indigo-500 mt-2">
-        $49
-      </h3>
+  const [inputNumber, setInputNumber] = useState("");
+  const [inputExpiry, setInputExpiry] = useState("");
 
-      <p className="text-sm text-slate-500 mt-2">
-        June 15, 2026
-      </p>
-    </div>
+  // =========================================
+  // CARD HANDLERS
+  // =========================================
 
-    <div>
-      <span className="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-500 text-sm">
-        Scheduled
-      </span>
-    </div>
-  </div>
-</div>
+  const handleOpenModal = () => {
+    setInputNumber(cardInfo.number);
+    setInputExpiry(cardInfo.expiry);
+    setIsModalOpen(true);
+  };
 
+  const handleCardNumberChange = (e) => {
+    let value = e.target.value.replace(/\D/g, "");
+    let formattedValue = value.match(/.{1,4}/g)?.join(" ") || "";
 
-<div className="grid md:grid-cols-3 gap-4">
-  <div className="p-5 rounded-2xl border border-slate-200 dark:border-white/10">
-    <p className="text-sm text-slate-500">
-      Total Paid
-    </p>
+    setInputNumber(formattedValue);
+  };
 
-    <h3 className="text-3xl font-black mt-2">
-      $196
-    </h3>
-  </div>
+  const handleExpiryChange = (e) => {
+    let value = e.target.value.replace(/\D/g, "");
 
-  <div className="p-5 rounded-2xl border border-slate-200 dark:border-white/10">
-    <p className="text-sm text-slate-500">
-      Invoices
-    </p>
+    if (value.length > 2) {
+      value = `${value.slice(0, 2)}/${value.slice(2, 4)}`;
+    }
 
-    <h3 className="text-3xl font-black mt-2">
-      4
-    </h3>
-  </div>
+    setInputExpiry(value);
+  };
 
-  <div className="p-5 rounded-2xl border border-slate-200 dark:border-white/10">
-    <p className="text-sm text-slate-500">
-      Current Plan
-    </p>
+  const handleSaveCard = (e) => {
+    e.preventDefault();
 
-    <h3 className="text-3xl font-black mt-2">
-      Pro
-    </h3>
-  </div>
-</div>
+    if (!inputNumber || !inputExpiry) return;
 
-    {/* Billing History */}
-    <div
-      className="p-6 rounded-3xl border backdrop-blur-xl"
-      style={{
-        background: "var(--bg-card)",
-        borderColor: "var(--border)",
-      }}
+    const newCard = {
+      ...cardInfo,
+      number: inputNumber,
+      expiry: inputExpiry,
+    };
+
+    setCardInfo(newCard);
+
+    // Guest changes stay in memory only.
+    if (!isGuestAdmin) {
+      localStorage.setItem(
+        "saas_merchant_card",
+        JSON.stringify(newCard),
+      );
+    }
+
+    setIsModalOpen(false);
+    setInputNumber("");
+    setInputExpiry("");
+  };
+
+  // =========================================
+  // REVENUE DATA
+  // =========================================
+
+  const crmStats = isGuestAdmin
+    ? {
+        customers: billingCustomers,
+        totalRevenue: billingCustomers
+          .filter(
+            (customer) =>
+              String(customer.status).toLowerCase() === "active",
+          )
+          .reduce(
+            (sum, customer) => sum + Number(customer.revenue || 0),
+            0,
+          ),
+        pendingRevenue: billingCustomers
+          .filter(
+            (customer) =>
+              String(customer.status).toLowerCase() === "pending",
+          )
+          .reduce(
+            (sum, customer) => sum + Number(customer.revenue || 0),
+            0,
+          ),
+        activeCustomers: billingCustomers.filter(
+          (customer) =>
+            String(customer.status).toLowerCase() === "active",
+        ).length,
+        totalCustomers: billingCustomers.length,
+      }
+    : getRevenueStats() || {
+        customers: [],
+        totalRevenue: 0,
+        pendingRevenue: 0,
+        activeCustomers: 0,
+        totalCustomers: 0,
+      };
+
+  const allOrders = billingOrders;
+
+  const completedOrders = allOrders.filter(
+    (order) => order.status === "Completed",
+  );
+
+  const pendingOrders = allOrders.filter(
+    (order) => order.status === "Pending",
+  );
+
+  // =========================================
+  // AMOUNT HELPERS
+  // =========================================
+
+  const cleanAmount = (val) => {
+    if (val === null || val === undefined || val === "") {
+      return 0;
+    }
+
+    if (typeof val === "number") {
+      return val;
+    }
+
+    return Number(String(val).replace(/[^0-9.-]/g, "")) || 0;
+  };
+
+  const isSubscriptionOrder = (order) =>
+    String(order?.subscriptionStatus || "").toLowerCase() === "paid";
+
+  // =========================================
+  // REVENUE CALCULATIONS
+  // =========================================
+
+  const subscriptionOrders = completedOrders.filter(
+    isSubscriptionOrder,
+  );
+
+  const productOrders = completedOrders.filter(
+    (order) => !isSubscriptionOrder(order),
+  );
+
+  const pendingSubscriptionOrders = pendingOrders.filter(
+    isSubscriptionOrder,
+  );
+
+  const pendingProductOrders = pendingOrders.filter(
+    (order) => !isSubscriptionOrder(order),
+  );
+
+  const subscriptionRevenue = subscriptionOrders.reduce(
+    (sum, order) => sum + cleanAmount(order.total),
+    0,
+  );
+
+  const productsRevenue = productOrders.reduce(
+    (sum, order) => sum + cleanAmount(order.total),
+    0,
+  );
+
+  const pendingSubscriptionRevenue =
+    pendingSubscriptionOrders.reduce(
+      (sum, order) => sum + cleanAmount(order.total),
+      0,
+    );
+
+  const productsPending = pendingProductOrders.reduce(
+    (sum, order) => sum + cleanAmount(order.total),
+    0,
+  );
+
+  const pendingRevenue =
+    pendingSubscriptionRevenue + productsPending;
+
+  const grossIncome =
+    subscriptionRevenue + productsRevenue;
+
+  // =========================================
+  // PAYROLL
+  // =========================================
+
+  const totalPayrollExpenses = activeStaffOnly.reduce(
+    (acc, curr) => {
+      const base = Number(curr.baseSalary || curr.salary || 0);
+      const allow = Number(curr.allowances || 0);
+      const deduct = Number(curr.deductions || 0);
+
+      return acc + base + allow - deduct;
+    },
+    0,
+  );
+
+  const netAvailable = grossIncome - totalPayrollExpenses;
+
+  const revenue = {
+    subscriptions: subscriptionRevenue,
+    products: productsRevenue,
+    payrollExpenses: totalPayrollExpenses,
+    pending: pendingRevenue,
+    available: netAvailable >= 0 ? netAvailable : 0,
+  };
+
+  // =========================================
+  // WITHDRAWAL BALANCE
+  // =========================================
+
+  const totalWithdrawn = isGuestAdmin
+    ? withdrawals
+        .filter(
+          (withdrawal) => withdrawal.status === "Completed",
+        )
+        .reduce(
+          (sum, withdrawal) =>
+            sum + Number(withdrawal.amount || 0),
+          0,
+        )
+    : getTotalWithdrawals();
+
+  const withdrawableBalance = Math.max(
+    0,
+    revenue.available - totalWithdrawn,
+  );
+
+  // =========================================
+  // WITHDRAW HANDLER
+  // =========================================
+
+  const handleWithdraw = ({ amount, method }) => {
+    const numericAmount = Number(amount);
+
+    if (!numericAmount || numericAmount <= 0) {
+      return;
+    }
+
+    if (numericAmount > withdrawableBalance) {
+      return;
+    }
+
+    const now = new Date().toISOString();
+
+    const withdrawalData = {
+      amount: numericAmount,
+      method,
+      status: "Completed",
+      date: now,
+      createdAt: now,
+    };
+
+    let withdrawal;
+
+    if (isGuestAdmin) {
+      withdrawal = {
+        ...withdrawalData,
+        id: `guest-withdrawal-${Date.now()}`,
+        referenceId: `GUEST-WD-${Date.now()}`,
+      };
+    } else {
+      withdrawal = addWithdrawal(withdrawalData);
+    }
+
+    setWithdrawals((current) => [
+      withdrawal,
+      ...current,
+    ]);
+
+    setIsWithdrawModalOpen(false);
+  };
+
+  // =========================================
+  // CUSTOMER NAME
+  // =========================================
+
+  const getCustomerName = (customer) => {
+    if (!customer) return "Walk-in Customer";
+
+    if (typeof customer === "string") {
+      return customer;
+    }
+
+    if (typeof customer === "object") {
+      return (
+        customer.fullName ||
+        customer.name ||
+        customer.email ||
+        "Walk-in Customer"
+      );
+    }
+
+    return "Walk-in Customer";
+  };
+
+  // =========================================
+  // ORDER INVOICES
+  // =========================================
+
+  const orderInvoices = allOrders.map((o) => ({
+    id: o.invoiceId || o.id || `ORD-${o.orderNumber}`,
+
+    customer: getCustomerName(o.customer),
+
+    type: t.billingPage.productSale,
+
+    date:
+      o.date ||
+      (o.createdAt
+        ? new Date(o.createdAt).toLocaleDateString(
+            lang === "ar" ? "ar-EG" : "en-US",
+          )
+        : "May 1, 2026"),
+
+    rawDate: o.createdAt
+      ? new Date(o.createdAt)
+      : new Date(),
+
+    amount: cleanAmount(o.total),
+
+    txType: "Income",
+
+    paymentMethod: o.paymentMethod || "card",
+
+    transactionId: o.transactionId || "-",
+
+    orderId: o.orderId || o.id || "-",
+
+    status:
+      o.status === "Completed"
+        ? "Paid"
+        : o.status === "Pending"
+          ? "Pending"
+          : "Cancelled",
+  }));
+
+  // =========================================
+  // PAYROLL INVOICES
+  // =========================================
+
+  const payrollInvoices = activeStaffOnly
+    .filter(
+      (u) =>
+        u.baseSalary ||
+        u.salary ||
+        u.allowances,
+    )
+    .map((u) => {
+      const netSalary =
+        Number(u.baseSalary || u.salary || 0) +
+        Number(u.allowances || 0) -
+        Number(u.deductions || 0);
+
+      return {
+        id: `PAY-${u.id}-${new Date().getMonth() + 1}`,
+        customer: u.name,
+        type: t.billingPage.staffPayroll,
+
+        date: new Date().toLocaleDateString(
+          lang === "ar" ? "ar-EG" : "en-US",
+          {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          },
+        ),
+
+        rawDate: new Date(),
+        amount: netSalary,
+        txType: "Expense",
+        status: "Paid",
+      };
+    });
+
+  // =========================================
+  // WITHDRAWAL INVOICES
+  // =========================================
+
+  const withdrawalInvoices = withdrawals.map((withdrawal) => ({
+    id: withdrawal.referenceId || withdrawal.id,
+
+    customer:
+      t.billingPage.merchantAccount || "Merchant Account",
+
+    type: t.billingPage.withdrawal || "Withdrawal",
+
+    date: withdrawal.date
+      ? new Date(withdrawal.date).toLocaleDateString(
+          lang === "ar" ? "ar-EG" : "en-US",
+          {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          },
+        )
+      : new Date().toLocaleDateString(
+          lang === "ar" ? "ar-EG" : "en-US",
+          {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          },
+        ),
+
+    rawDate: withdrawal.date
+      ? new Date(withdrawal.date)
+      : new Date(),
+
+    amount: Number(withdrawal.amount || 0),
+
+    txType: "Expense",
+
+    paymentMethod: withdrawal.method || "merchant-account",
+
+    transactionId:
+      withdrawal.referenceId ||
+      withdrawal.id ||
+      "-",
+
+    status:
+      withdrawal.status === "Completed"
+        ? "Paid"
+        : withdrawal.status === "Pending"
+          ? "Pending"
+          : "Cancelled",
+  }));
+
+  // =========================================
+  // COMBINE INVOICES
+  // =========================================
+
+  const dynamicInvoices = [
+    ...orderInvoices,
+    ...payrollInvoices,
+    ...withdrawalInvoices,
+  ]
+    .reduce((unique, invoice) => {
+      const existingIndex = unique.findIndex(
+        (item) => item.id === invoice.id,
+      );
+
+      if (existingIndex === -1) {
+        unique.push(invoice);
+      } else if (
+        invoice.rawDate > unique[existingIndex].rawDate
+      ) {
+        unique[existingIndex] = invoice;
+      }
+
+      return unique;
+    }, [])
+    .sort((a, b) => b.rawDate - a.rawDate);
+
+  // =========================================
+  // STATUS STYLE
+  // =========================================
+
+  const getStatusStyle = (status) => {
+    switch (status) {
+      case "Paid":
+        return "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 shadow-[0_0_12px_rgba(16,185,129,0.05)]";
+
+      case "Pending":
+        return "bg-amber-500/10 text-amber-500 border border-amber-500/20 shadow-[0_0_12px_rgba(245,158,11,0.05)]";
+
+      default:
+        return "bg-rose-500/10 text-rose-500 border border-rose-500/20 shadow-[0_0_12px_rgba(239,68,68,0.05)]";
+    }
+  };
+
+  // =========================================
+  // CARD DISPLAY
+  // =========================================
+
+  const formatCardDisplay = (num) => {
+    const clean = String(num || "").replace(/\s+/g, "");
+
+    if (clean.length <= 4) return clean;
+
+    const lastFour = clean.slice(-4);
+
+    return `•••• •••• •••• ${lastFour}`;
+  };
+
+  // =========================================
+  // RENDER
+  // =========================================
+
+  return (
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className={`space-y-8 max-w-[1600px] mx-auto px-1 ${
+        lang === "ar" ? "text-right" : "text-left"
+      }`}
+      dir={lang === "ar" ? "rtl" : "ltr"}
     >
-      <h2 className="text-xl font-bold mb-6">
-        Billing History
-      </h2>
+      <BillingHeader t={t} />
 
-{/* نسخة الشاشات الكبيرة: جدول طبيعي يختفي في الشاشات الأصغر من md */}
-<div className="hidden md:block overflow-x-auto">
-  <table className={`w-full text-sm ${lang === "ar" ? "text-right" : "text-left"}`}>
-    <thead>
-      <tr className="border-b border-slate-200 dark:border-white/10 text-slate-400">
-        <th className="py-3 px-2">{lang === "ar" ? "التاريخ" : "Date"}</th>
-        <th className="py-3 px-2">{lang === "ar" ? "رقم الفاتورة" : "Invoice"}</th>
-        <th className="py-3 px-2">{lang === "ar" ? "المبلغ" : "Amount"}</th>
-        <th className="py-3 px-2">{lang === "ar" ? "الحالة" : "Status"}</th>
-        <th className="py-3 px-2">{lang === "ar" ? "إجراء" : "Action"}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {[1, 2, 3, 4].map((item) => (
-        <tr key={item} className="border-b border-slate-200/50 dark:border-white/5 hover:bg-slate-500/5 transition-colors">
-          <td className="py-4 px-2">May {item}, 2026</td>
-          <td className="py-4 px-2 text-slate-500">INV-00{item}</td>
-          <td className="py-4 px-2 font-bold">$49</td>
-          <td className="py-4 px-2">
-            <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 text-xs font-medium">
-              {lang === "ar" ? "مدفوعة" : "Paid"}
-            </span>
-          </td>
-          <td className="py-4 px-2">
-            <button className="text-indigo-500 hover:text-indigo-600 font-medium">
-              {lang === "ar" ? "عرض" : "View"}
-            </button>
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</div>
+      <BillingOverview
+        t={t}
+        crmStats={crmStats}
+        activeStaffOnly={activeStaffOnly}
+        cardInfo={cardInfo}
+        formatCardDisplay={formatCardDisplay}
+        handleOpenModal={handleOpenModal}
+        itemVariants={itemVariants}
+      />
 
-{/* نسخة الموبايل: تتحول لكروت مرنة تحت بعضها وتظهر فقط في الشاشات الصغيرة */}
-<div className="block md:hidden divide-y divide-slate-100 dark:divide-white/5">
-  {[1, 2, 3, 4].map((item) => (
-    <div key={item} className="py-4 space-y-3 text-sm">
-      <div className="flex justify-between items-center">
-        <span className="text-slate-400">{lang === "ar" ? "رقم الفاتورة" : "Invoice"}</span>
-        <span className="font-medium text-slate-700 dark:text-slate-300">INV-00{item}</span>
-      </div>
-      <div className="flex justify-between items-center">
-        <span className="text-slate-400">{lang === "ar" ? "التاريخ" : "Date"}</span>
-        <span className="text-slate-600 dark:text-slate-400">May {item}, 2026</span>
-      </div>
-      <div className="flex justify-between items-center">
-        <span className="text-slate-400">{lang === "ar" ? "المبلغ" : "Amount"}</span>
-        <span className="font-bold text-slate-900 dark:text-white">$49</span>
-      </div>
-      <div className="flex justify-between items-center">
-        <span className="text-slate-400">{lang === "ar" ? "الحالة" : "Status"}</span>
-        <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-xs font-medium">
-          {lang === "ar" ? "مدفوعة" : "Paid"}
-        </span>
-      </div>
-      <div className="flex justify-between items-center pt-1">
-        <span className="text-slate-400">{lang === "ar" ? "إجراء" : "Action"}</span>
-        <button className="text-indigo-500 hover:underline font-medium">
-          {lang === "ar" ? "عرض الفاتورة" : "View Invoice"}
-        </button>
-      </div>
-    </div>
-  ))}
-</div>
-    </div>
-  </motion.div>
-);
+      <BillingGoals
+        t={t}
+        goals={goals}
+        setGoals={setGoals}
+        handleSaveGoals={handleSaveGoals}
+      />
+
+      <BillingMetrics
+        t={t}
+        revenue={{
+          ...revenue,
+          available: withdrawableBalance,
+        }}
+        itemVariants={itemVariants}
+        onWithdraw={() => setIsWithdrawModalOpen(true)}
+      />
+
+      <BillingHistory
+        t={t}
+        lang={lang}
+        dynamicInvoices={dynamicInvoices}
+        getStatusStyle={getStatusStyle}
+        itemVariants={itemVariants}
+      />
+
+      <BillingCardModal
+        t={t}
+        isModalOpen={isModalOpen}
+        setIsModalOpen={setIsModalOpen}
+        inputNumber={inputNumber}
+        inputExpiry={inputExpiry}
+        handleCardNumberChange={handleCardNumberChange}
+        handleExpiryChange={handleExpiryChange}
+        handleSaveCard={handleSaveCard}
+      />
+
+      <WithdrawModal
+        t={t}
+        lang={lang}
+        isOpen={isWithdrawModalOpen}
+        onClose={() => setIsWithdrawModalOpen(false)}
+        availableBalance={withdrawableBalance}
+        cardInfo={cardInfo}
+        onConfirm={handleWithdraw}
+      />
+    </motion.div>
+  );
 }
 
 export default Billing;

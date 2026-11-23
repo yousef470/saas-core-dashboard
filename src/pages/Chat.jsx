@@ -1,481 +1,1949 @@
-import { useState, useEffect, useMemo, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Search, Users, Crown, User, Target, Mail, Calendar, Trash2, Send 
-} from "lucide-react";
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { motion } from "framer-motion";
 import useTheme from "../hooks/useTheme";
+import useAuth from "../hooks/useAuth";
+import { getPricing } from "../services/pricingService";
+import { Users, Crown, User, Target } from "lucide-react";
+import useChatDelivery from "../hooks/useChatDelivery";
 
-const initialChatData = {
-  team: [
-    {
-      id: 1,
-      name: "Ahmed Ali",
-      online: true,
-      unread: 3,
-      time: "10:22 PM",
-      messages: [
-        { id: 101, text: "Hello team! Status on the new updates?", sender: "them", time: "10:20 PM" },
-        { id: 102, text: "Dashboard finished", sender: "them", time: "10:22 PM" }
-      ],
-    },
-  ],
-  premium: [
-    {
-      id: 2,
-      name: "Sara Mohamed",
-      online: true,
-      unread: 1,
-      time: "09:15 PM",
-      messages: [
-        { id: 201, text: "I am having trouble with premium API integration.", sender: "them", time: "09:10 PM" },
-        { id: 202, text: "Need support ASAP please.", sender: "them", time: "09:15 PM" }
-      ],
-    },
-  ],
-  free: [
-    {
-      id: 3,
-      name: "John Smith",
-      online: false,
-      unread: 0,
-      time: "Yesterday",
-      messages: [
-        { id: 301, text: "Is the core package completely free?", sender: "them", time: "Yesterday" },
-        { id: 302, text: "Thank you", sender: "them", time: "Yesterday" }
-      ],
-    },
-  ],
-};
+import {
+  getChatUsers,
+  getCRMChatUsers,
+  getConversation,
+  getOrCreateConversation,
+  sendMessage,
+  sendMessageToConversation,
+  markConversationAsRead,
+  getConversationUnreadCount,
+  getUserConversations,
+  deleteConversation,
+  getConversations,
+  toggleMessageReaction,
+  editMessage,
+  deleteMessage,
+  toggleMessagePin,
+} from "../services/chat/chatService";
 
-const getStatusStyles = (status) => {
-  switch (status) {
-    case "New Lead": return "bg-blue-500/10 text-blue-500 border-blue-500/20";
-    case "Contacted": return "bg-amber-500/10 text-amber-500 border-amber-500/20";
-    case "Interested": return "bg-purple-500/10 text-purple-500 border-purple-500/20";
-    case "Customer": return "bg-emerald-500/10 text-emerald-500 border-emerald-500/20";
-    case "Rejected": return "bg-rose-500/10 text-rose-500 border-rose-500/20";
-    default: return "bg-slate-500/10 text-slate-500 border-slate-500/20";
+import {
+  getContactMessages,
+  addMessageToContact,
+  updateContactStatus,
+  deleteContactMessage,
+} from "../services/chat/contactMessageService";
+
+import ChatHeader from "../components/dashboard-pages/chat/ChatHeader";
+import ChatCategories from "../components/dashboard-pages/chat/ChatCategories";
+import LeadFilter from "../components/dashboard-pages/chat/LeadFilter";
+import ChatList from "../components/dashboard-pages/chat/ChatList";
+import ChatWindow from "../components/dashboard-pages/chat/ChatWindow";
+
+const normalizeLeadMessages = (lead) => {
+  if (Array.isArray(lead.messages) && lead.messages.length > 0) {
+    return lead.messages;
   }
+
+  if (lead.message?.trim()) {
+    return [
+      {
+        id: `${lead.id}-initial`,
+        text: lead.message,
+        sender: "customer",
+        createdAt: lead.createdAt,
+      },
+    ];
+  }
+
+  return [];
 };
 
-function Chat() {
-  const { lang } = useTheme();
+/* =========================================================
+ * ORIGINAL CHAT CONTENT
+ * ========================================================= */
+
+function ChatContent() {
+  const { lang, t } = useTheme();
+
+  const { user } = useAuth();
+  useChatDelivery(user?.id);
+
+  const isRtl = lang === "ar";
+
+  /* ---------------------------------------------------------
+   * STATE
+   * --------------------------------------------------------- */
+
   const [activeCategory, setActiveCategory] = useState("team");
+
   const [searchTerm, setSearchTerm] = useState("");
+
   const [leadFilter, setLeadFilter] = useState("All");
-  const messagesEndRef = useRef(null);
+
+  const [chatUsers, setChatUsers] = useState([]);
+
+  const [crmCustomers, setCrmCustomers] = useState([]);
+
+  const [conversations, setConversations] = useState([]);
+
+  const [pricingPlans, setPricingPlans] = useState(() => getPricing());
+
   const [selectedChatId, setSelectedChatId] = useState(null);
-  const [isTyping, setIsTyping] = useState(false);
+
+  const [customerConversationMode, setCustomerConversationMode] =
+    useState("owner");
+
+  const [selectedCustomerEmployeeId, setSelectedCustomerEmployeeId] =
+    useState(null);
+
+  const [chatMessages, setChatMessages] = useState([]);
+
   const [typedMessage, setTypedMessage] = useState("");
 
-  // 1. إدارة بيانات الشات العادي مع الحفظ في الـ LocalStorage
-  const [dynamicChatData, setDynamicChatData] = useState(() => {
-    return JSON.parse(localStorage.getItem("interactiveChats")) || initialChatData;
-  });
+  const [leadReply, setLeadReply] = useState("");
 
-  // 2. إدارة بيانات الـ Leads
-  const [contactMessages, setContactMessages] = useState(() => {
-    return JSON.parse(localStorage.getItem("contactMessages")) || [];
-  });
+  const [attachment, setAttachment] = useState(null);
 
+  const [replyTo, setReplyTo] = useState(null);
 
+  const [editingMessage, setEditingMessage] = useState(null);
 
+  const [unreadDividerMessageId, setUnreadDividerMessageId] = useState(null);
 
-  // تجميع الـ Leads
+  const [contactMessages, setContactMessages] = useState(() =>
+    getContactMessages(),
+  );
+
+  const [allConversations, setAllConversations] = useState([]);
+
+  const messagesEndRef = useRef(null);
+
+  /* ---------------------------------------------------------
+   * CUSTOMER CHAT ACCESS / VISIBILITY
+   * --------------------------------------------------------- */
+
+  const normalizedUserRole = String(user?.role || "").toLowerCase();
+
+  const isPrivilegedCustomerViewer =
+    normalizedUserRole === "owner" || normalizedUserRole === "admin";
+
+  const normalizedAccountType = String(user?.accountType || "").toLowerCase();
+
+  const isEmployeeViewer =
+    !isPrivilegedCustomerViewer &&
+    (normalizedAccountType === "employee" ||
+      normalizedUserRole === "editor" ||
+      normalizedUserRole === "user");
+
+  const canWriteCustomerChat = isEmployeeViewer;
+
+  const canInteractWithCustomerChat =
+    isEmployeeViewer ||
+    (normalizedUserRole === "owner" && customerConversationMode === "owner");
+
+  /**
+   * Get all employee IDs assigned to a customer.
+   */
+  const getAssignedEmployeeIds = useCallback(
+    (customerId) => {
+      const customer = crmCustomers.find(
+        (item) =>
+          String(item?.accountUserId || item?.id || "") === String(customerId),
+      );
+
+      if (!customer) {
+        return [];
+      }
+
+      const employeeIds = [
+        customer.primaryEmployeeId,
+        ...(Array.isArray(customer.assignedEmployeeIds)
+          ? customer.assignedEmployeeIds
+          : []),
+      ].filter(Boolean);
+
+      return [...new Set(employeeIds.map((id) => String(id)))];
+    },
+    [crmCustomers],
+  );
+
+  /**
+   * Get Owner ID.
+   *
+   * Owner:
+   * - current user is the owner.
+   *
+   * Admin:
+   * - find the owner account from chat users.
+   */
+  const currentUserId = user?.id;
+
+  const getOwnerId = useCallback(() => {
+    if (!currentUserId) {
+      return null;
+    }
+
+    if (normalizedUserRole === "owner") {
+      return String(currentUserId);
+    }
+
+    const owner = chatUsers.find((chatUser) => {
+      const role = String(chatUser?.role || "").toLowerCase();
+      const accountType = String(chatUser?.accountType || "").toLowerCase();
+
+      return role === "owner" || accountType === "owner";
+    });
+
+    return owner?.id ? String(owner.id) : null;
+  }, [chatUsers, normalizedUserRole, currentUserId]);
+
+  /**
+   * Get all conversations belonging to
+   * the customer and their assigned employees.
+   */
+  const getCustomerConversations = useCallback(
+    (customerId) => {
+      if (!customerId) {
+        return [];
+      }
+
+      const normalizedCustomerId = String(customerId);
+
+      const assignedEmployeeIds = getAssignedEmployeeIds(customerId);
+
+      if (!assignedEmployeeIds.length) {
+        return [];
+      }
+
+      return allConversations
+        .filter((conversation) => {
+          const participants = Array.isArray(conversation?.participants)
+            ? conversation.participants.map((id) => String(id))
+            : [];
+
+          if (!participants.includes(normalizedCustomerId)) {
+            return false;
+          }
+
+          const otherParticipant = participants.find(
+            (id) => id !== normalizedCustomerId,
+          );
+
+          return assignedEmployeeIds.includes(String(otherParticipant || ""));
+        })
+        .sort(
+          (a, b) =>
+            new Date(b?.updatedAt || b?.createdAt || 0) -
+            new Date(a?.updatedAt || a?.createdAt || 0),
+        );
+    },
+    [allConversations, getAssignedEmployeeIds],
+  );
+
+  /**
+   * Get Customer <-> Owner conversation.
+   *
+   * Important:
+   * We do NOT create the conversation here.
+   */
+  const getOwnerCustomerConversation = useCallback(
+    (customerId) => {
+      const ownerId = getOwnerId();
+
+      if (!customerId || !ownerId) {
+        return null;
+      }
+
+      return getConversation(customerId, ownerId);
+    },
+    [getOwnerId],
+  );
+
+  /**
+   * Get Customer <-> Employee conversation.
+   */
+  const getEmployeeCustomerConversation = useCallback(
+    (customerId, employeeId) => {
+      if (!customerId || !employeeId) {
+        return null;
+      }
+
+      return getConversation(customerId, employeeId);
+    },
+    [],
+  );
+
+  /**
+   * Get the default customer conversation.
+   *
+   * Owner/Admin:
+   * - Customer <-> Owner.
+   *
+   * Employee:
+   * - Customer <-> current Employee.
+   */
+  const getCustomerConversation = useCallback(
+    (customerId) => {
+      /*
+       * Owner/Admin:
+       * The default customer conversation
+       * is always Customer <-> Owner.
+       */
+      if (isPrivilegedCustomerViewer) {
+        return getOwnerCustomerConversation(customerId);
+      }
+
+      /*
+       * Employee:
+       * Only the private conversation between
+       * the current employee and the customer.
+       */
+      const customerConversations = getCustomerConversations(customerId);
+
+      if (!customerConversations.length) {
+        return null;
+      }
+
+      return (
+        customerConversations.find((conversation) =>
+          conversation.participants?.some(
+            (id) => String(id) === String(user?.id),
+          ),
+        ) || null
+      );
+    },
+    [
+      isPrivilegedCustomerViewer,
+      getOwnerCustomerConversation,
+      getCustomerConversations,
+      user?.id,
+    ],
+  );
+
+  /**
+   * Get the conversation currently displayed.
+   *
+   * Employee:
+   * - always their own private conversation.
+   *
+   * Owner/Admin:
+   * - Owner Chat by default.
+   * - selected Employee Chat when explicitly selected.
+   */
+  const getSelectedCustomerConversation = useCallback(
+    (customerId) => {
+      if (!customerId) {
+        return null;
+      }
+
+      /*
+       * Employee:
+       * Always use their own private conversation.
+       */
+      if (isEmployeeViewer) {
+        return getCustomerConversation(customerId);
+      }
+
+      /*
+       * Owner/Admin:
+       * Default = Owner Chat.
+       */
+      if (customerConversationMode === "owner") {
+        return getOwnerCustomerConversation(customerId);
+      }
+
+      /*
+       * Owner/Admin viewing Employee Chat.
+       */
+      if (
+        customerConversationMode === "employee" &&
+        selectedCustomerEmployeeId
+      ) {
+        return getEmployeeCustomerConversation(
+          customerId,
+          selectedCustomerEmployeeId,
+        );
+      }
+
+      return getOwnerCustomerConversation(customerId);
+    },
+    [
+      isEmployeeViewer,
+      customerConversationMode,
+      selectedCustomerEmployeeId,
+      getCustomerConversation,
+      getOwnerCustomerConversation,
+      getEmployeeCustomerConversation,
+    ],
+  );
+
+  /**
+   * Messages visible inside the customer chat.
+   */
+  const getVisibleCustomerMessages = useCallback(
+    (customerId) => {
+      if (!customerId) {
+        return [];
+      }
+
+      /*
+       * Employee:
+       * Show only their private conversation.
+       */
+      if (isEmployeeViewer) {
+        const conversation = getCustomerConversation(customerId);
+
+        if (!conversation) {
+          return [];
+        }
+
+        return (conversation.messages || [])
+          .map((message) => ({
+            ...message,
+            _conversationId: conversation.id,
+          }))
+          .sort(
+            (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0),
+          );
+      }
+
+      /*
+       * Owner/Admin:
+       * Show the currently selected conversation:
+       * Owner Chat OR selected Employee Chat.
+       */
+      const conversation = getSelectedCustomerConversation(customerId);
+
+      if (!conversation) {
+        return [];
+      }
+
+      return (conversation.messages || [])
+        .map((message) => ({
+          ...message,
+          _conversationId: conversation.id,
+        }))
+        .sort(
+          (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0),
+        );
+    },
+    [
+      isEmployeeViewer,
+      getCustomerConversation,
+      getSelectedCustomerConversation,
+    ],
+  );
+
+  /* ---------------------------------------------------------
+   * LOADERS
+   * --------------------------------------------------------- */
+
+  const loadChatUsers = useCallback(() => {
+    const users = getChatUsers();
+
+    const currentUserId = user?.id ? String(user.id) : null;
+
+    return users.filter((chatUser) => {
+      if (String(chatUser.id) === currentUserId) {
+        return false;
+      }
+
+      if (String(chatUser.accountType || "").toLowerCase() === "customer") {
+        return false;
+      }
+
+      return true;
+    });
+  }, [user]);
+
+  const loadCRMCustomers = useCallback(() => {
+    return getCRMChatUsers();
+  }, []);
+
+  const loadConversations = useCallback(() => {
+    if (!user?.id) {
+      return [];
+    }
+
+    return getUserConversations(user.id);
+  }, [user]);
+
+  const loadAllConversations = useCallback(() => {
+    return getConversations();
+  }, []);
+
+  /* ---------------------------------------------------------
+   * INITIAL LOAD
+   * --------------------------------------------------------- */
+
+  useEffect(() => {
+    setChatUsers(loadChatUsers());
+
+    setCrmCustomers(loadCRMCustomers());
+
+    setConversations(loadConversations());
+
+    setAllConversations(loadAllConversations());
+
+    setPricingPlans(getPricing());
+  }, [
+    user?.id,
+    loadChatUsers,
+    loadCRMCustomers,
+    loadConversations,
+    loadAllConversations,
+  ]);
+
+  /* ---------------------------------------------------------
+   * REAL-TIME UPDATE
+   * --------------------------------------------------------- */
+
+  useEffect(() => {
+    const handleChatUpdate = () => {
+      setChatUsers(loadChatUsers());
+
+      setCrmCustomers(loadCRMCustomers());
+
+      setConversations(loadConversations());
+
+      setAllConversations(loadAllConversations());
+
+      setPricingPlans(getPricing());
+
+      setContactMessages(getContactMessages());
+    };
+
+    const handleStorage = () => {
+      handleChatUpdate();
+    };
+
+    window.addEventListener("chat-update", handleChatUpdate);
+
+    window.addEventListener("contact-update", handleChatUpdate);
+
+    window.addEventListener("crm:customers-updated", handleChatUpdate);
+
+    window.addEventListener("pricing-updated", handleChatUpdate);
+
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      window.removeEventListener("chat-update", handleChatUpdate);
+
+      window.removeEventListener("contact-update", handleChatUpdate);
+
+      window.removeEventListener("crm:customers-updated", handleChatUpdate);
+
+      window.removeEventListener("pricing-updated", handleChatUpdate);
+
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, [
+    selectedChatId,
+    activeCategory,
+    user?.id,
+    loadChatUsers,
+    loadCRMCustomers,
+    loadConversations,
+    loadAllConversations,
+  ]);
+
+  /* ---------------------------------------------------------
+   * LEADS
+   * --------------------------------------------------------- */
+
   const leadsChats = useMemo(() => {
     return [...contactMessages]
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .sort(
+        (a, b) =>
+          new Date(b.lastMessageAt || b.updatedAt || b.createdAt) -
+          new Date(a.lastMessageAt || a.updatedAt || a.createdAt),
+      )
       .map((msg) => ({
         id: msg.id,
         name: msg.name,
         email: msg.email,
         message: msg.message,
+        messages: normalizeLeadMessages(msg),
         createdAt: msg.createdAt,
+        lastMessage: msg.lastMessage || msg.message,
+        lastMessageAt: msg.lastMessageAt || msg.createdAt,
         unread: msg.unread ?? 1,
         status: msg.status || "New Lead",
       }));
   }, [contactMessages]);
 
-  // تصفية المحادثات بناءً على القسم النشط والبحث
+  /* ---------------------------------------------------------
+   * TEAM CHATS
+   * --------------------------------------------------------- */
+
+  const customerChats = useMemo(() => {
+    return chatUsers
+      .map((chatUser) => {
+        const conversation = conversations.find((item) =>
+          item.participants?.includes(String(chatUser.id)),
+        );
+
+        const lastMessage =
+          conversation?.messages?.[conversation.messages.length - 1] || null;
+
+        const unread = conversation
+          ? getConversationUnreadCount(conversation.id, user?.id)
+          : 0;
+
+        return {
+          id: chatUser.id,
+          name: chatUser.name,
+          email: chatUser.email,
+          role: chatUser.role,
+          status: chatUser.status,
+          avatar: chatUser.avatar,
+          online: false,
+          conversationId: conversation?.id || null,
+          messages: conversation?.messages || [],
+          lastMessage: lastMessage?.text || "",
+          lastMessageAt:
+            lastMessage?.createdAt || conversation?.updatedAt || null,
+          unread,
+        };
+      })
+      .sort((a, b) => {
+        if (!a.lastMessageAt) {
+          return 1;
+        }
+
+        if (!b.lastMessageAt) {
+          return -1;
+        }
+
+        return new Date(b.lastMessageAt) - new Date(a.lastMessageAt);
+      });
+  }, [chatUsers, conversations, user?.id]);
+
+  /* ---------------------------------------------------------
+   * CRM CUSTOMER CHATS
+   * --------------------------------------------------------- */
+
+  const crmChats = useMemo(() => {
+    return crmCustomers
+      .filter(
+        (customer) => String(customer.status || "").toLowerCase() === "active",
+      )
+      .filter((customer) => {
+        if (isPrivilegedCustomerViewer) {
+          return true;
+        }
+
+        return getAssignedEmployeeIds(
+          customer.accountUserId || customer.id,
+        ).includes(String(user?.id));
+      })
+      .map((customer) => {
+        const chatUserId = String(customer.accountUserId || customer.id);
+
+        /*
+         * All private employee conversations.
+         */
+        const employeeConversations = getCustomerConversations(chatUserId);
+
+        /*
+         * Owner conversation is separate.
+         */
+        const ownerConversation = isPrivilegedCustomerViewer
+          ? getOwnerCustomerConversation(chatUserId)
+          : null;
+
+        /*
+         * Combine all existing conversations
+         * only for customer-list metadata.
+         */
+        const allCustomerConversations = [
+          ...employeeConversations,
+          ...(ownerConversation ? [ownerConversation] : []),
+        ];
+
+        const uniqueCustomerConversations = [
+          ...new Map(
+            allCustomerConversations.map((conversation) => [
+              conversation.id,
+              conversation,
+            ]),
+          ).values(),
+        ];
+
+        /*
+         * Last message across all private conversations.
+         *
+         * This is ONLY for the customer list preview.
+         */
+        const allMessages = uniqueCustomerConversations.flatMap(
+          (conversation) => conversation.messages || [],
+        );
+
+        const sortedMessages = [...allMessages].sort(
+          (a, b) => new Date(b?.createdAt || 0) - new Date(a?.createdAt || 0),
+        );
+
+        const lastMessage = sortedMessages[0] || null;
+
+        /*
+         * Unread count across all conversations
+         * belonging to this customer.
+         */
+        const unread = uniqueCustomerConversations.reduce(
+          (total, currentConversation) =>
+            total +
+            getConversationUnreadCount(currentConversation.id, user?.id),
+          0,
+        );
+
+        /*
+         * The conversation that should be displayed
+         * when the customer is opened.
+         */
+        const selectedConversation =
+          getSelectedCustomerConversation(chatUserId);
+
+        const visibleMessages = getVisibleCustomerMessages(chatUserId);
+
+        return {
+          id: customer.accountUserId || customer.id,
+
+          crmCustomerId: customer.id,
+
+          name: customer.name || customer.fullName,
+
+          email: customer.email,
+
+          company: customer.company,
+
+          plan: customer.plan,
+
+          planId: customer.planId,
+
+          avatar: customer.avatar,
+
+          role: "customer",
+
+          type: "customer",
+
+          status: customer.status,
+
+          online: false,
+
+          conversationId: selectedConversation?.id || null,
+
+          messages: visibleMessages,
+
+          lastMessage: lastMessage?.text || "",
+
+          lastMessageAt: lastMessage?.createdAt || null,
+
+          unread,
+        };
+      })
+      .sort((a, b) => {
+        if (!a.lastMessageAt) {
+          return 1;
+        }
+
+        if (!b.lastMessageAt) {
+          return -1;
+        }
+
+        return new Date(b.lastMessageAt) - new Date(a.lastMessageAt);
+      });
+  }, [
+    crmCustomers,
+    user?.id,
+    isPrivilegedCustomerViewer,
+    getAssignedEmployeeIds,
+    getCustomerConversations,
+    getSelectedCustomerConversation,
+    getOwnerCustomerConversation,
+    getVisibleCustomerMessages,
+  ]);
+
+  /* ---------------------------------------------------------
+   * FILTERED CHATS
+   * --------------------------------------------------------- */
+
   const filteredChats = useMemo(() => {
-    return activeCategory === "leads"
-      ? leadsChats.filter((lead) => {
-          const matchesSearch =
-            lead.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            lead.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const search = searchTerm.toLowerCase();
 
-          const matchesStatus =
-            leadFilter === "All" || lead.status === leadFilter;
+    if (activeCategory === "leads") {
+      return leadsChats.filter((lead) => {
+        const matchesSearch =
+          lead.name?.toLowerCase().includes(search) ||
+          lead.email?.toLowerCase().includes(search);
 
-          return matchesSearch && matchesStatus;
+        const matchesStatus =
+          leadFilter === "All" || lead.status === leadFilter;
+
+        return matchesSearch && matchesStatus;
+      });
+    }
+
+    if (activeCategory === "premium") {
+      return crmChats
+        .filter((customer) => {
+          const plan = pricingPlans.find(
+            (item) => item.id === customer.plan || item.id === customer.planId,
+          );
+
+          return plan?.premium === true;
         })
-      : dynamicChatData[activeCategory]?.filter((chat) =>
-          chat.name.toLowerCase().includes(searchTerm.toLowerCase())
-        ) || [];
-  }, [activeCategory, leadsChats, dynamicChatData, searchTerm, leadFilter]);
+        .filter((chat) => {
+          return (
+            chat.name?.toLowerCase().includes(search) ||
+            chat.email?.toLowerCase().includes(search)
+          );
+        });
+    }
 
-  // تحديد المحادثة النشطة بدقة
+    if (activeCategory === "free") {
+      return crmChats
+        .filter((customer) => {
+          const plan = pricingPlans.find(
+            (item) => item.id === customer.plan || item.id === customer.planId,
+          );
+
+          return plan?.premium !== true;
+        })
+        .filter((chat) => {
+          return (
+            chat.name?.toLowerCase().includes(search) ||
+            chat.email?.toLowerCase().includes(search)
+          );
+        });
+    }
+
+    return customerChats.filter((chat) => {
+      return (
+        chat.name?.toLowerCase().includes(search) ||
+        chat.email?.toLowerCase().includes(search)
+      );
+    });
+  }, [
+    activeCategory,
+    leadsChats,
+    customerChats,
+    crmChats,
+    pricingPlans,
+    searchTerm,
+    leadFilter,
+  ]);
+
+  /* ---------------------------------------------------------
+   * SELECTED CHAT
+   * --------------------------------------------------------- */
+
   const selectedChat = useMemo(() => {
-    return filteredChats.find(chat => chat.id === selectedChatId) || filteredChats[0] || null;
+    if (!selectedChatId) {
+      return null;
+    }
+
+    return (
+      filteredChats.find(
+        (chat) => String(chat.id) === String(selectedChatId),
+      ) || null
+    );
   }, [filteredChats, selectedChatId]);
 
-  // الاستماع للتحديثات الخارجية
-  useEffect(() => {
-    const handleStorage = () => {
-      const updatedLeads = JSON.parse(localStorage.getItem("contactMessages")) || [];
-      const updatedChats = JSON.parse(localStorage.getItem("interactiveChats")) || initialChatData;
-      setContactMessages(updatedLeads);
-      setDynamicChatData(updatedChats);
-    };
-    window.addEventListener("storage", handleStorage);
-    window.addEventListener("contact-update", handleStorage);
-    return () => {
-      window.removeEventListener("storage", handleStorage);
-      window.removeEventListener("contact-update", handleStorage);
-    };
-  }, []);
+  const currentSelectedChatId = selectedChat?.id;
 
-  // سكرول تلقائي لآخر الرسائل
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [selectedChat?.messages, isTyping]);
+  const customerEmployeeChats = useMemo(() => {
+    if (!selectedChat || !isPrivilegedCustomerViewer) {
+      return [];
+    }
 
-  // فانكشن إرسال رسالة جديدة مع الحفظ الفوري
-  const handleSendMessage = (e) => {
-    e.preventDefault();
-    if (!typedMessage.trim() || !selectedChat) return;
+    const employeeIds = getAssignedEmployeeIds(selectedChat.id);
 
-    const newMsg = {
-      id: Date.now(),
-      text: typedMessage,
-      sender: "me",
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    };
+    return employeeIds
+      .map((employeeId) => {
+        const employee = chatUsers.find(
+          (chatUser) => String(chatUser.id) === String(employeeId),
+        );
 
-    const updatedData = { ...dynamicChatData };
-    updatedData[activeCategory] = updatedData[activeCategory].map(chat => {
-      if (chat.id === selectedChat.id) {
+        if (!employee) {
+          return null;
+        }
+
+        const conversation = getEmployeeCustomerConversation(
+          selectedChat.id,
+          employee.id,
+        );
+
         return {
-          ...chat,
-          time: newMsg.time,
-          messages: [...(chat.messages || []), newMsg]
+          id: String(employee.id),
+          name: employee.name || "",
+          email: employee.email || "",
+          avatar: employee.avatar || "",
+          isPrimary:
+            String(employee.id) ===
+            String(
+              crmCustomers.find(
+                (customer) =>
+                  String(customer.accountUserId || customer.id) ===
+                  String(selectedChat.id),
+              )?.primaryEmployeeId,
+            ),
+          conversationId: conversation?.id || null,
+          hasConversation: Boolean(conversation),
         };
-      }
-      return chat;
-    });
+      })
+      .filter(Boolean);
+  }, [
+    selectedChat,
+    isPrivilegedCustomerViewer,
+    getAssignedEmployeeIds,
+    chatUsers,
+    getEmployeeCustomerConversation,
+    crmCustomers,
+  ]);
 
-    setDynamicChatData(updatedData);
-    localStorage.setItem("interactiveChats", JSON.stringify(updatedData));
+  /* ---------------------------------------------------------
+   * LOAD SELECTED CONVERSATION
+   * --------------------------------------------------------- */
+
+  useEffect(() => {
+    if (activeCategory === "leads" || !currentSelectedChatId || !user?.id) {
+      return;
+    }
+
+    if (activeCategory === "team") {
+      const conversation = getOrCreateConversation(
+        user.id,
+        currentSelectedChatId,
+      );
+
+      const messages = conversation?.messages || [];
+
+      setChatMessages(messages);
+
+      const hasUnreadMessages = messages.some(
+        (message) =>
+          String(message.senderId) !== String(user.id) && !message.read,
+      );
+
+      if (
+        conversation?.participants?.includes(String(user.id)) &&
+        hasUnreadMessages
+      ) {
+        markConversationAsRead(conversation.id, user.id);
+
+        setConversations(getUserConversations(user.id));
+      }
+
+      return;
+    }
+
+    if (activeCategory === "premium" || activeCategory === "free") {
+      const conversation = getSelectedCustomerConversation(
+        currentSelectedChatId,
+      );
+
+      const visibleMessages = getVisibleCustomerMessages(currentSelectedChatId);
+
+      setChatMessages(visibleMessages);
+
+      /*
+       * Only the currently displayed
+       * conversation can be marked as read.
+       */
+      if (
+        conversation &&
+        conversation.participants?.includes(String(user.id))
+      ) {
+        const hasUnreadMessages = conversation.messages?.some(
+          (message) =>
+            String(message.senderId) !== String(user.id) && !message.read,
+        );
+
+        if (hasUnreadMessages) {
+          markConversationAsRead(conversation.id, user.id);
+
+          setConversations(getUserConversations(user.id));
+        }
+      }
+    }
+  }, [
+    currentSelectedChatId,
+    activeCategory,
+    user?.id,
+    allConversations,
+    getSelectedCustomerConversation,
+    getVisibleCustomerMessages,
+  ]);
+
+  /* ---------------------------------------------------------
+   * AUTO SCROLL
+   * --------------------------------------------------------- */
+
+  useEffect(() => {
+    if (!selectedChat) {
+      return;
+    }
+
+    const endElement = messagesEndRef.current;
+
+    if (!endElement) {
+      return;
+    }
+
+    const scrollContainer = endElement.parentElement?.parentElement;
+
+    if (!scrollContainer) {
+      return;
+    }
+
+    scrollContainer.scrollTo({
+      top: scrollContainer.scrollHeight,
+      behavior: "smooth",
+    });
+  }, [chatMessages, selectedChat]);
+
+  /* ---------------------------------------------------------
+   * SEND MESSAGE
+   * --------------------------------------------------------- */
+
+  const handleSendMessage = (e) => {
+    e?.preventDefault();
+
+    const text = typedMessage.trim();
+
+    if (!selectedChat || !user?.id || activeCategory === "leads") {
+      return;
+    }
+
+    if (
+      (activeCategory === "premium" || activeCategory === "free") &&
+      !canWriteCustomerChat &&
+      !isPrivilegedCustomerViewer
+    ) {
+      return;
+    }
+
+    /*
+     * Normalize attachment.
+     *
+     * MessageInput supports:
+     * - old single attachment object
+     * - new array of image attachments
+     */
+    const attachmentsToSend = Array.isArray(attachment)
+      ? attachment
+      : attachment
+        ? [attachment]
+        : [];
+
+    if (!text && attachmentsToSend.length === 0) {
+      return;
+    }
+
+    let conversation = null;
+
+    /* -------------------------------------------------------
+     * CUSTOMER CONVERSATION RESOLUTION
+     * ------------------------------------------------------- */
+
+    if (activeCategory === "premium" || activeCategory === "free") {
+      conversation = getSelectedCustomerConversation(selectedChat.id);
+
+      /*
+       * Employee:
+       * Create their private customer conversation
+       * when they send for the first time.
+       */
+      if (!conversation && isEmployeeViewer) {
+        conversation = getOrCreateConversation(user.id, selectedChat.id);
+      }
+
+      /*
+       * Owner/Admin:
+       * Create Customer <-> Owner conversation
+       * when Owner/Admin sends the first message.
+       */
+      if (
+        !conversation &&
+        isPrivilegedCustomerViewer &&
+        customerConversationMode === "owner"
+      ) {
+        const ownerId = getOwnerId();
+
+        if (ownerId) {
+          conversation = getOrCreateConversation(selectedChat.id, ownerId);
+        }
+      }
+
+      /*
+       * Owner/Admin viewing Employee Chat:
+       * Never create an employee conversation.
+       * It must already exist.
+       */
+      if (
+        !conversation &&
+        isPrivilegedCustomerViewer &&
+        customerConversationMode === "employee"
+      ) {
+        console.error("Employee conversation not found.");
+
+        return;
+      }
+
+      if (!conversation) {
+        console.error("Customer conversation not found.");
+
+        return;
+      }
+    }
+
+    /* -------------------------------------------------------
+     * BUILD ONE MESSAGE
+     * ------------------------------------------------------- */
+
+    let messageData;
+
+    /*
+     * MULTIPLE / SINGLE IMAGE GROUP
+     *
+     * All selected images are stored
+     * inside ONE message.
+     */
+    const imageAttachments = attachmentsToSend.filter(
+      (item) => item?.type === "image",
+    );
+
+    if (imageAttachments.length > 0) {
+      messageData = {
+        type: "image",
+
+        /*
+         * Grouped images.
+         */
+        attachments: imageAttachments.map((image) => ({
+          name: image.name || "",
+
+          url: image.url || "",
+
+          size: image.size || 0,
+
+          mimeType: image.mimeType || "application/octet-stream",
+        })),
+
+        /*
+         * Keep the first image in the old
+         * attachment field as backward compatibility.
+         */
+        attachment: {
+          name: imageAttachments[0]?.name || "",
+
+          url: imageAttachments[0]?.url || "",
+
+          size: imageAttachments[0]?.size || 0,
+
+          mimeType: imageAttachments[0]?.mimeType || "application/octet-stream",
+        },
+
+        location: null,
+
+        replyTo: replyTo || null,
+      };
+    } else {
+      /*
+       * No images.
+       *
+       * Keep the existing behavior for:
+       * - text
+       * - file
+       * - location
+       */
+      const currentAttachment = attachmentsToSend[0] || null;
+
+      messageData = {
+        type: currentAttachment?.type || "text",
+
+        attachment:
+          currentAttachment?.type === "file"
+            ? {
+                name: currentAttachment.name || "",
+
+                url: currentAttachment.url || "",
+
+                size: currentAttachment.size || 0,
+
+                mimeType:
+                  currentAttachment.mimeType || "application/octet-stream",
+              }
+            : null,
+
+        location:
+          currentAttachment?.type === "location"
+            ? {
+                latitude: Number(currentAttachment.latitude),
+
+                longitude: Number(currentAttachment.longitude),
+
+                name: currentAttachment.name || "Current location",
+              }
+            : null,
+
+        replyTo: replyTo || null,
+      };
+    }
+
+    /* -------------------------------------------------------
+     * SEND ONE MESSAGE
+     * ------------------------------------------------------- */
+
+    let result = null;
+
+    /*
+     * Team chat.
+     */
+    if (activeCategory === "team") {
+      result = sendMessage(user.id, selectedChat.id, text, messageData);
+    }
+
+    /*
+     * Customer chat.
+     */
+    if (activeCategory === "premium" || activeCategory === "free") {
+      result = sendMessageToConversation(
+        conversation.id,
+        user.id,
+        text,
+        messageData,
+      );
+    }
+
+    if (!result?.success) {
+      console.error(result?.message);
+
+      return;
+    }
+
+    /* -------------------------------------------------------
+     * UPDATE UI
+     * ------------------------------------------------------- */
+
+    if (activeCategory === "premium" || activeCategory === "free") {
+      const updatedConversation = result.conversation;
+
+      const updatedMessages = (updatedConversation?.messages || [])
+        .map((message) => ({
+          ...message,
+
+          _conversationId: updatedConversation.id,
+        }))
+        .sort(
+          (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0),
+        );
+
+      setChatMessages(updatedMessages);
+    } else {
+      setChatMessages(result.conversation?.messages || []);
+    }
+
     setTypedMessage("");
 
-    // محاكاة كتابة الطرف الآخر لمظهر تفاعلي
-    setIsTyping(true);
-    setTimeout(() => {
-      setIsTyping(false);
-    }, 2000);
+    setAttachment(null);
+
+    setReplyTo(null);
+
+    setAllConversations(getConversations());
+
+    setConversations(getUserConversations(user.id));
   };
 
+  /* ---------------------------------------------------------
+   * REPLY
+   * --------------------------------------------------------- */
+
+  const handleReplyToMessage = (message) => {
+    if (!message) {
+      return;
+    }
+
+    setReplyTo(message);
+
+    setEditingMessage(null);
+
+    setTypedMessage("");
+  };
+
+  const handleCancelReply = () => {
+    setReplyTo(null);
+  };
+
+  /* ---------------------------------------------------------
+   * REACTIONS
+   * --------------------------------------------------------- */
+
+  const handleToggleReaction = (messageId, emoji) => {
+    if (!selectedChat || !user?.id || !messageId || !emoji) {
+      return;
+    }
+
+    let conversationId = null;
+
+    if (activeCategory === "team") {
+      const conversation = getConversation(user.id, selectedChat.id);
+
+      conversationId = conversation?.id || null;
+    }
+
+    if (activeCategory === "premium" || activeCategory === "free") {
+      const conversation = getSelectedCustomerConversation(selectedChat.id);
+
+      conversationId = conversation?.id || null;
+    }
+
+    if (!conversationId) {
+      return;
+    }
+
+    const result = toggleMessageReaction(
+      conversationId,
+      messageId,
+      user.id,
+      emoji,
+    );
+
+    if (!result?.success) {
+      console.error(result?.message);
+
+      return;
+    }
+
+    setChatMessages(result.conversation.messages || []);
+
+    setAllConversations(getConversations());
+
+    setConversations(getUserConversations(user.id));
+  };
+
+  /* ---------------------------------------------------------
+   * PIN MESSAGE
+   * --------------------------------------------------------- */
+
+  const handleTogglePin = (message) => {
+    if (!message || !selectedChat || !user?.id) {
+      return;
+    }
+
+    let conversationId = null;
+
+    if (activeCategory === "team") {
+      const conversation = getConversation(user.id, selectedChat.id);
+
+      conversationId = conversation?.id || null;
+    }
+
+    if (activeCategory === "premium" || activeCategory === "free") {
+      const conversation = getSelectedCustomerConversation(selectedChat.id);
+
+      conversationId = conversation?.id || null;
+    }
+
+    if (!conversationId) {
+      console.error("Conversation not found.");
+
+      return;
+    }
+
+    const result = toggleMessagePin(conversationId, message.id, user.id);
+
+    if (!result?.success) {
+      console.error(result?.message);
+
+      return;
+    }
+
+    setChatMessages(result.conversation.messages || []);
+
+    setAllConversations(getConversations());
+
+    setConversations(getUserConversations(user.id));
+  };
+
+  /* ---------------------------------------------------------
+   * EDIT MESSAGE
+   * --------------------------------------------------------- */
+
+  const handleEditMessage = (message) => {
+    if (!message || !user?.id) {
+      return;
+    }
+
+    if (String(message.senderId) !== String(user.id)) {
+      return;
+    }
+
+    if (message.type !== "text" || !message.text?.trim()) {
+      return;
+    }
+
+    setEditingMessage(message);
+
+    setTypedMessage(message.text);
+
+    setAttachment(null);
+
+    setReplyTo(null);
+  };
+
+  const handleSaveEdit = () => {
+    if (!editingMessage || !selectedChat || !user?.id) {
+      return;
+    }
+
+    const text = typedMessage.trim();
+
+    if (!text) {
+      return;
+    }
+
+    let conversationId = null;
+
+    if (activeCategory === "team") {
+      const conversation = getConversation(user.id, selectedChat.id);
+
+      conversationId = conversation?.id || null;
+    }
+
+    if (activeCategory === "premium" || activeCategory === "free") {
+      if (!canWriteCustomerChat && !isPrivilegedCustomerViewer) {
+        return;
+      }
+
+      const conversation = getSelectedCustomerConversation(selectedChat.id);
+
+      conversationId = conversation?.id || null;
+    }
+
+    if (!conversationId) {
+      console.error("Conversation not found.");
+
+      return;
+    }
+
+    const result = editMessage(
+      conversationId,
+      editingMessage.id,
+      user.id,
+      text,
+    );
+
+    if (!result?.success) {
+      console.error(result?.message);
+
+      return;
+    }
+
+    setChatMessages(result.conversation.messages || []);
+
+    setAllConversations(getConversations());
+
+    setConversations(getUserConversations(user.id));
+
+    setEditingMessage(null);
+
+    setTypedMessage("");
+
+    setAttachment(null);
+
+    setReplyTo(null);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingMessage(null);
+
+    setTypedMessage("");
+
+    setAttachment(null);
+
+    setReplyTo(null);
+  };
+
+  /* ---------------------------------------------------------
+   * DELETE MESSAGE
+   * --------------------------------------------------------- */
+
+  const handleDeleteMessage = (message) => {
+    if (!message || !selectedChat || !user?.id) {
+      return;
+    }
+
+    if (String(message.senderId) !== String(user.id)) {
+      return;
+    }
+
+    let conversationId = null;
+
+    if (activeCategory === "team") {
+      const conversation = getConversation(user.id, selectedChat.id);
+
+      conversationId = conversation?.id || null;
+    }
+
+    if (activeCategory === "premium" || activeCategory === "free") {
+      if (!canWriteCustomerChat && !isPrivilegedCustomerViewer) {
+        return;
+      }
+
+      const conversation = getSelectedCustomerConversation(selectedChat.id);
+
+      conversationId = conversation?.id || null;
+    }
+
+    if (!conversationId) {
+      console.error("Conversation not found.");
+
+      return;
+    }
+
+    const result = deleteMessage(conversationId, message.id, user.id);
+
+    if (!result?.success) {
+      console.error(result?.message);
+
+      return;
+    }
+
+    setChatMessages(result.conversation.messages || []);
+
+    setAllConversations(getConversations());
+
+    setConversations(getUserConversations(user.id));
+
+    if (editingMessage?.id === message.id) {
+      setEditingMessage(null);
+
+      setTypedMessage("");
+    }
+  };
+
+  /* ---------------------------------------------------------
+   * LEAD HANDLERS
+   * --------------------------------------------------------- */
+
+  const handleSendLeadReply = (e) => {
+    e.preventDefault();
+
+    const text = leadReply.trim();
+
+    if (!text || !selectedChat || activeCategory !== "leads") {
+      return;
+    }
+
+    const updatedLeads = addMessageToContact(selectedChat.id, {
+      text,
+      sender: "admin",
+    });
+
+    setContactMessages(updatedLeads);
+
+    setLeadReply("");
+  };
+
+  /* ---------------------------------------------------------
+   * NAVIGATION
+   * --------------------------------------------------------- */
+
+  const handleCategoryChange = (category) => {
+    setActiveCategory(category);
+
+    setSelectedChatId(null);
+
+    setCustomerConversationMode("owner");
+
+    setSelectedCustomerEmployeeId(null);
+
+    setChatMessages([]);
+
+    setTypedMessage("");
+
+    setAttachment(null);
+
+    setReplyTo(null);
+
+    setEditingMessage(null);
+
+    setUnreadDividerMessageId(null);
+  };
+
+  const handleSelectChat = (chatId) => {
+    const selected = filteredChats.find(
+      (chat) => String(chat.id) === String(chatId),
+    );
+
+    const firstUnreadMessage = selected?.messages?.find(
+      (message) =>
+        String(message.senderId) !== String(user?.id) && !message.read,
+    );
+
+    setUnreadDividerMessageId(firstUnreadMessage?.id || null);
+
+    setSelectedChatId(chatId);
+
+    /*
+     * Every newly opened customer
+     * starts from Owner Chat.
+     */
+    setCustomerConversationMode("owner");
+
+    setSelectedCustomerEmployeeId(null);
+
+    setTypedMessage("");
+
+    setAttachment(null);
+
+    setReplyTo(null);
+
+    setEditingMessage(null);
+  };
+
+  const handleSelectCustomerConversation = (mode, employeeId = null) => {
+    if (!isPrivilegedCustomerViewer || !selectedChat) {
+      return;
+    }
+
+    let conversation = null;
+
+    if (mode === "owner") {
+      conversation = getOwnerCustomerConversation(selectedChat.id);
+    }
+
+    if (mode === "employee" && employeeId) {
+      const isAssignedEmployee = customerEmployeeChats.some(
+        (employee) => String(employee.id) === String(employeeId),
+      );
+
+      if (!isAssignedEmployee) {
+        return;
+      }
+
+      conversation = getEmployeeCustomerConversation(
+        selectedChat.id,
+        employeeId,
+      );
+    }
+
+    const firstUnreadMessage = conversation?.messages?.find(
+      (message) =>
+        String(message.senderId) !== String(user?.id) && !message.read,
+    );
+
+    setUnreadDividerMessageId(firstUnreadMessage?.id || null);
+
+    setCustomerConversationMode(mode);
+
+    setSelectedCustomerEmployeeId(
+      mode === "employee" ? String(employeeId) : null,
+    );
+
+    setChatMessages(conversation?.messages || []);
+
+    setTypedMessage("");
+
+    setAttachment(null);
+
+    setReplyTo(null);
+
+    setEditingMessage(null);
+  };
+
+  /* ---------------------------------------------------------
+   * DELETE CONVERSATION
+   * --------------------------------------------------------- */
+
+  const handleDeleteConversation = () => {
+    if (activeCategory === "leads" || !selectedChat || !user?.id) {
+      return;
+    }
+
+    const conversation =
+      activeCategory === "team"
+        ? getConversation(user.id, selectedChat.id)
+        : getSelectedCustomerConversation(selectedChat.id);
+
+    if (!conversation) {
+      return;
+    }
+
+    const confirmed = window.confirm(t.chatPage.confirmDelete);
+
+    if (!confirmed) {
+      return;
+    }
+
+    deleteConversation(conversation.id);
+
+    setSelectedChatId(null);
+
+    setCustomerConversationMode("owner");
+
+    setSelectedCustomerEmployeeId(null);
+
+    setChatMessages([]);
+
+    setTypedMessage("");
+
+    setAttachment(null);
+
+    setReplyTo(null);
+
+    setEditingMessage(null);
+
+    setConversations(getUserConversations(user.id));
+  };
+
+  const handleDeleteLead = () => {
+    if (!selectedChat || activeCategory !== "leads") {
+      return;
+    }
+
+    if (!window.confirm(t.chatPage.confirmDelete)) {
+      return;
+    }
+
+    const updated = deleteContactMessage(selectedChat.id);
+
+    setContactMessages(updated);
+
+    setSelectedChatId(null);
+
+    setCustomerConversationMode("owner");
+
+    setSelectedCustomerEmployeeId(null);
+
+    setChatMessages([]);
+
+    setTypedMessage("");
+
+    setAttachment(null);
+
+    setReplyTo(null);
+
+    setEditingMessage(null);
+  };
+
+  /* ---------------------------------------------------------
+   * CATEGORIES
+   * --------------------------------------------------------- */
+
   const categories = [
-    { id: "team", label: lang === "ar" ? "الفريق" : "Team", icon: Users },
-    { id: "premium", label: lang === "ar" ? "بريميوم" : "Premium", icon: Crown },
-    { id: "free", label: lang === "ar" ? "مجاني" : "Free", icon: User },
-    { id: "leads", label: `${lang === "ar" ? "العملاء" : "Leads"} (${leadsChats.length})`, icon: Target },
+    {
+      id: "team",
+      label: t.chatPage.categories.team,
+      icon: Users,
+    },
+
+    {
+      id: "premium",
+      label: t.chatPage.categories.premium,
+      icon: Crown,
+    },
+
+    {
+      id: "free",
+      label: t.chatPage.categories.free,
+      icon: User,
+    },
+
+    {
+      id: "leads",
+      label: `${t.chatPage.categories.leads} (${leadsChats.length})`,
+      icon: Target,
+    },
   ];
 
-  const isRtl = lang === "ar";
+  /* ---------------------------------------------------------
+   * RENDER
+   * --------------------------------------------------------- */
+
+  const showConversation = Boolean(selectedChat);
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 15 }} 
-      animate={{ opacity: 1, y: 0 }} 
-      className="space-y-6 text-slate-900 dark:text-white p-2"
+    <motion.div
+      initial={{
+        opacity: 0,
+        y: 12,
+      }}
+      animate={{
+        opacity: 1,
+        y: 0,
+      }}
+      className="flex flex-col h-full min-h-0 w-full min-w-0 overflow-x-hidden text-slate-900 dark:text-slate-100"
       dir={isRtl ? "rtl" : "ltr"}
     >
-      {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-white/10 p-6 bg-white/50 dark:bg-[#12141c]/50 backdrop-blur-xl shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
-          <div>
-            <h1 className="text-4xl font-black tracking-tight bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent">
-              {isRtl ? "مركز إدارة المحادثات" : "Chat Control Center"}
-            </h1>
-            <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-              {isRtl ? "إدارة التفاعل الفوري مع أعضاء الفريق والـ Leads" : "Real-time communication and lead optimization platform."}
-            </p>
-          </div>
-
-          <div className="relative">
-            <Search size={16} className={`absolute top-1/2 -translate-y-1/2 text-slate-400 ${isRtl ? "right-4" : "left-4"}`} />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={isRtl ? "بحث عن اسم..." : "Search name..."}
-              className={`w-full md:w-80 py-2.5 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/5 focus:outline-none focus:border-indigo-500 text-sm  ${isRtl ? "pr-11 pl-4" : "pl-11 pr-4"}`}
-            />
-          </div>
+      {!showConversation && (
+        <div className="shrink-0 mb-4 px-1">
+          <ChatHeader
+            title={t.chatPage.title || "Chat"}
+            subtitle={t.chatPage.subtitle || "Manage your conversations"}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            searchPlaceholder={t.chatPage.searchPlaceholder || "Search..."}
+            isRtl={isRtl}
+            t={t}
+          />
         </div>
-      </div>
+      )}
 
-      {/* Main Layout */}
-      <div className="grid grid-cols-12 gap-6 min-h-[600px] h-[650px]">
-        
-        {/* Sidebar */}
-        <div className="col-span-12 lg:col-span-4 xl:col-span-3 rounded-3xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-[#12141c]/70 backdrop-blur-xl p-4 flex flex-col gap-4 shadow-sm overflow-hidden">
-          <div className="grid grid-cols-4 gap-1.5 p-1 bg-slate-100 dark:bg-white/5 rounded-2xl shrink-0">
-            {categories.map((cat) => {
-              const Icon = cat.icon;
-              const isActive = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                 onClick={() => {
-        setActiveCategory(cat.id);
-        setSelectedChatId(null);
-      }}
-                  className={`h-11 rounded-xl flex flex-col items-center justify-center transition-all relative ${isActive ? "text-white font-bold" : "text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-white/5"}`}
-                >
-                  {isActive && (
-                    <motion.div layoutId="activeTabBg" className="absolute inset-0 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl -z-10" />
-                  )}
-                  <Icon size={15} />
-                  <span className="text-[10px] mt-0.5 tracking-tight">{cat.label}</span>
-                </button>
-              );
-            })}
-          </div>
+      <div className="flex-1 min-h-0 w-full min-w-0 overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm">
+        {!showConversation ? (
+          <div className="h-full min-h-0 min-w-0 flex flex-col">
+            <div className="shrink-0 min-w-0 px-4 sm:px-6 lg:px-8 pt-4 pb-3 border-b border-slate-200 dark:border-slate-800">
+              <div className="w-full min-w-0">
+                <ChatCategories
+                  categories={categories}
+                  activeCategory={activeCategory}
+                  onCategoryChange={handleCategoryChange}
+                />
 
-          {activeCategory === "leads" && (
-            <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="shrink-0">
-              <select
-                value={leadFilter}
-                onChange={(e) => setLeadFilter(e.target.value)}
-                className="w-full px-4 py-2 text-xs rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 outline-none cursor-pointer focus:border-indigo-500 text-slate-700 dark:text-slate-300 transition-colors shadow-sm"
-              >
-                <option value="All">{isRtl ? "جميع الحالات" : "All Leads"}</option>
-                <option value="New Lead">{isRtl ? "عميل جديد" : "New Lead"}</option>
-                <option value="Contacted">{isRtl ? "تم التواصل" : "Contacted"}</option>
-                <option value="Interested">{isRtl ? "مهتم" : "Interested"}</option>
-                <option value="Customer">{isRtl ? "مشترك / عميل مبيعات" : "Customer"}</option>
-                <option value="Rejected">{isRtl ? "مرفوض" : "Rejected"}</option>
-              </select>
-            </motion.div>
-          )}
-
-          {/* Conversations Feed */}
-          <div className="flex-1 overflow-y-auto pr-1 space-y-2 custom-scrollbar">
-            <AnimatePresence mode="popLayout">
-              {filteredChats.length === 0 ? (
-                <div className="text-center py-16 space-y-2 text-slate-400">
-                  <Target size={20} className="mx-auto" />
-                  <h3 className="font-bold text-sm">{isRtl ? "لا توجد نتائج" : "No Records"}</h3>
-                </div>
-              ) : (
-                filteredChats.map((chat) => {
-                  const isSelected = selectedChat?.id === chat.id;
-                  const latestMsg = chat.messages ? chat.messages[chat.messages.length - 1]?.text : (chat.message || chat.lastMessage);
-                  return (
-                    <button
-                      key={chat.id}
-                      onClick={() => setSelectedChatId(chat.id)}
-                      className={`w-full p-3 rounded-2xl flex items-center justify-between border transition-all ${isRtl ? "text-right" : "text-left"} ${isSelected ? "bg-gradient-to-r from-indigo-600 to-indigo-700 border-indigo-600 text-white shadow-md shadow-indigo-600/10" : "bg-white dark:bg-white/2 hover:bg-slate-50 dark:hover:bg-white/5 border-slate-100 dark:border-white/5"}`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="relative shrink-0">
-                          <img
-                            src={`https://ui-avatars.com/api/?name=${encodeURIComponent(chat.name)}&background=random&color=fff`}
-                            alt={chat.name}
-                            className="w-9 h-9 rounded-full border border-white/10"
-                          />
-                          {chat.online && (
-                            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white dark:border-slate-900" />
-                          )}
-                        </div>
-
-                        <div className="min-w-0">
-                          <h4 className="font-bold text-xs truncate">{chat.name}</h4>
-                          <p className={`text-[11px] truncate mt-0.5 ${isSelected ? "text-indigo-200" : "text-slate-400 dark:text-slate-500"}`}>
-                            {latestMsg}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col items-end shrink-0">
-                        <span className={`text-[10px] ${isSelected ? "text-indigo-200" : "text-slate-400"}`}>
-                          {chat.time || (chat.createdAt ? new Date(chat.createdAt).toLocaleDateString([], {month: 'short', day: 'numeric'}) : "")}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
-
-        {/* Chat / Info Window */}
-        <div className="col-span-12 lg:col-span-8 xl:col-span-9 rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#12141c] p-4 shadow-sm flex flex-col justify-between overflow-hidden">
-          <AnimatePresence mode="wait">
-            {selectedChat ? (
-              <div className="flex flex-col h-full justify-between overflow-hidden" key={selectedChat.id}>
-                
-                {/* Header */}
-                <div className="flex items-center pb-3 border-b border-slate-100 dark:border-white/5 shrink-0">
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={`https://ui-avatars.com/api/?name=${encodeURIComponent(selectedChat.name)}&background=random&color=fff`}
-                      alt={selectedChat.name}
-                      className="w-10 h-10 rounded-full"
+                {activeCategory === "leads" && (
+                  <div className="mt-3 max-w-md">
+                    <LeadFilter
+                      value={leadFilter}
+                      onChange={setLeadFilter}
+                      t={t}
                     />
-                    <div>
-                      <h2 className="font-bold text-md leading-tight">{selectedChat.name}</h2>
-                      <p className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
-                        <div className="relative">
-                          <span className={`block w-2 h-2 rounded-full ${selectedChat.online ? "bg-emerald-500" : "bg-slate-400"}`} />
-                          {selectedChat.online && (
-                            <span className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-75" />
-                          )}
-                        </div>
-                        {activeCategory === "leads" ? "Lead Record" : "Live Chat"}
-                      </p>
-                    </div>
                   </div>
-                </div>
-
-                {/* Chat Space / Lead Info Body */}
-                <div className="flex-1 my-3 overflow-y-auto pr-1 custom-scrollbar">
-                  {activeCategory === "leads" ? (
-                    <div className="max-w-xl mx-auto space-y-4 py-2">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/2 border border-slate-100 dark:border-white/5">
-                          <span className="text-[10px] text-slate-400 block"><Mail size={12} className="inline mr-1"/> Email</span>
-                          <span className="text-xs font-medium block truncate mt-0.5">{selectedChat.email}</span>
-                        </div>
-                        <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/2 border border-slate-100 dark:border-white/5">
-                          <span className="text-[10px] text-slate-400 block"><Calendar size={12} className="inline mr-1"/> Created At</span>
-                          <span className="text-xs font-medium block mt-0.5">
-                            {selectedChat.createdAt ? new Date(selectedChat.createdAt).toLocaleString() : "-"}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="p-4 rounded-xl border border-slate-100 dark:border-white/5 bg-slate-50 dark:bg-white/2 flex items-center justify-between">
-                        <div>
-                          <label className="text-[10px] font-bold text-slate-400 block mb-0.5">Deal Stage</label>
-                          <span className={`inline-block text-[11px] px-2 py-0.5 rounded font-semibold border ${getStatusStyles(selectedChat.status)}`}>
-                            {selectedChat.status}
-                          </span>
-                        </div>
-                        <select
-                          value={selectedChat.status || ""}
-                          onChange={(e) => {
-                            const updated = contactMessages.map((lead) =>
-                              lead.id === selectedChat.id ? { ...lead, status: e.target.value } : lead
-                            );
-                            setContactMessages(updated);
-                            localStorage.setItem("contactMessages", JSON.stringify(updated));
-                          }}
-                          className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 focus:outline-none focus:border-indigo-500 dark:text-white"
-                        >
-                          <option value="New Lead">New Lead</option>
-                          <option value="Contacted">Contacted</option>
-                          <option value="Interested">Interested</option>
-                          <option value="Customer">Customer</option>
-                          <option value="Rejected">Rejected</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400">Message Body</label>
-                        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/5 text-xs leading-relaxed">
-                          {selectedChat.message}
-                        </div>
-                      </div>
-
-                      <div className="flex justify-end">
-                        <button
-                          onClick={() => {
-                            if(confirm("Delete this record?")) {
-                              const updated = contactMessages.filter((lead) => lead.id !== selectedChat.id);
-                              setContactMessages(updated);
-                              localStorage.setItem("contactMessages", JSON.stringify(updated));
-                              setSelectedChatId(null);
-                            }
-                          }}
-                          className="px-3 py-2 rounded-xl bg-rose-600/10 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-600/20 text-xs font-bold flex items-center gap-1.5 transition-all"
-                        >
-                          <Trash2 size={13} />
-                          <span>Delete Lead</span>
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-3 min-h-full justify-end py-2 px-1">
-                      {selectedChat.messages?.map((msg) => {
-                        const isMe = msg.sender === "me";
-                        return (
-                          <div key={msg.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
-                            <div className={`max-w-[60%] md:max-w-[50%] px-4 py-3 rounded-3xl text-sm shadow-lg ${isMe ? "bg-indigo-600 text-white rounded-br-none" : "bg-slate-100 dark:bg-white/5 text-slate-800 dark:text-slate-200 rounded-bl-none"}`}>
-                              {msg.text}
-                            </div>
-                            <div className="flex items-center gap-1 text-[9px] text-slate-400 mt-1 px-1">
-                              <span>{msg.time}</span>
-                              {isMe && <span className="text-indigo-500">✓✓</span>}
-                            </div>
-                          </div>
-                        );
-                      })}
-                      <div ref={messagesEndRef} />
-                    </div>
-                  )}
-                </div>
-
-                {/* Footer Inputs */}
-                <div className="shrink-0">
-                  {isTyping && activeCategory !== "leads" && (
-                    <div className="px-2 pb-2">
-                      <div className="inline-flex items-center gap-1 text-xs text-slate-400">
-                        <span>typing</span>
-                        <div className="flex gap-1">
-                          <span className="w-1 h-1 bg-slate-400 rounded-full animate-bounce" />
-                          <span className="w-1 h-1 bg-slate-400 rounded-full animate-bounce delay-100" />
-                          <span className="w-1 h-1 bg-slate-400 rounded-full animate-bounce delay-200" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {activeCategory !== "leads" && (
-                    <form onSubmit={handleSendMessage} className="pt-3 border-t border-slate-100 dark:border-white/5 flex gap-2">
-                      <input
-                        type="text"
-                        value={typedMessage}
-                        onChange={(e) => setTypedMessage(e.target.value)}
-                        placeholder={isRtl ? "اكتب رسالة هنا..." : "Type your message here..."}
-                        className="flex-1 px-4 py-2.5 text-xs rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/5 focus:outline-none focus:border-indigo-500 text-slate-800 dark:text-slate-100"
-                      />
-                      <button
-                        type="submit"
-                        className="p-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-all shadow-md shadow-indigo-600/10 shrink-0"
-                      >
-                        <Send size={14} />
-                      </button>
-                    </form>
-                  )}
-                </div>
-
+                )}
               </div>
-            ) : (
-              <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 space-y-2 w-full">
-                <Target size={32} className="text-slate-300 animate-pulse" />
-                <h3 className="font-bold text-xs">{isRtl ? "لم يتم تحديد أي محادثة" : "No Active Chat"}</h3>
-              </div>
-            )}
-          </AnimatePresence>
-        </div>
+            </div>
 
+            <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden custom-scrollbar px-4 sm:px-6 lg:px-10 py-5">
+              <div className="w-full max-w-5xl mx-auto min-w-0">
+                <ChatList
+                  chats={filteredChats}
+                  selectedChat={selectedChat}
+                  onSelectChat={handleSelectChat}
+                  lang={lang}
+                  isRtl={isRtl}
+                  t={t}
+                />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="h-full min-h-0 min-w-0 flex flex-col overflow-hidden">
+            <div className="flex-1 min-h-0 min-w-0 overflow-hidden">
+              <ChatWindow
+                selectedChat={selectedChat}
+                activeCategory={activeCategory}
+                chatMessages={chatMessages}
+                user={user}
+                lang={lang}
+                t={t}
+                leadReply={leadReply}
+                setLeadReply={setLeadReply}
+                typedMessage={typedMessage}
+                setTypedMessage={setTypedMessage}
+                attachment={attachment}
+                onAttachmentChange={setAttachment}
+                replyTo={replyTo}
+                onReplyToMessage={handleReplyToMessage}
+                onCancelReply={handleCancelReply}
+                onToggleReaction={handleToggleReaction}
+                onTogglePin={handleTogglePin}
+                onEditMessage={handleEditMessage}
+                onDeleteMessage={handleDeleteMessage}
+                editingMessage={editingMessage}
+                onSaveEdit={handleSaveEdit}
+                onCancelEdit={handleCancelEdit}
+                canInteractWithCustomerChat={canInteractWithCustomerChat}
+                isPrivilegedCustomerViewer={isPrivilegedCustomerViewer}
+                customerConversationMode={customerConversationMode}
+                selectedCustomerEmployeeId={selectedCustomerEmployeeId}
+                customerEmployeeChats={customerEmployeeChats}
+                onSelectCustomerConversation={handleSelectCustomerConversation}
+                onBackToList={() => {
+                  setSelectedChatId(null);
+
+                  setCustomerConversationMode("owner");
+
+                  setSelectedCustomerEmployeeId(null);
+
+                  setChatMessages([]);
+
+                  setTypedMessage("");
+
+                  setAttachment(null);
+
+                  setReplyTo(null);
+
+                  setEditingMessage(null);
+
+                  setUnreadDividerMessageId(null);
+                }}
+                messagesEndRef={messagesEndRef}
+                onSendMessage={handleSendMessage}
+                onSendLeadReply={handleSendLeadReply}
+                onDeleteConversation={handleDeleteConversation}
+                onDeleteLead={handleDeleteLead}
+                onUpdateLeadStatus={(status) => {
+                  if (!selectedChat) {
+                    return;
+                  }
+
+                  const updated = updateContactStatus(selectedChat.id, status);
+
+                  setContactMessages(updated);
+                }}
+                unreadDividerMessageId={unreadDividerMessageId}
+              />
+            </div>
+          </div>
+        )}
       </div>
     </motion.div>
   );
+}
+
+/* =========================================================
+ * GUEST DEMO GUARD
+ * ========================================================= */
+
+function Chat() {
+  const { user, isGuest } = useAuth();
+  const { lang } = useTheme();
+
+  const isGuestAdmin =
+    isGuest &&
+    user?.accountType === "owner" &&
+    user?.isDemo === true;
+
+  if (isGuestAdmin) {
+    return (
+      <div
+        className="flex items-center justify-center min-h-[60vh] p-6"
+        dir={lang === "ar" ? "rtl" : "ltr"}
+      >
+        <div className="w-full max-w-lg rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-8 text-center shadow-sm">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-100 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-3xl">
+            💬
+          </div>
+
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
+            {lang === "ar"
+              ? "المحادثات غير متاحة في النسخة التجريبية"
+              : "Chat Is Unavailable in the Guest Demo"}
+          </h2>
+
+          <p className="text-sm leading-7 text-slate-500 dark:text-slate-400">
+            {lang === "ar"
+              ? "يمكنك استكشاف باقي مميزات لوحة التحكم باستخدام الحساب التجريبي. لاستخدام نظام المحادثات، يُرجى تجربة التطبيق بحساب فعلي."
+              : "You can explore the other dashboard features using the guest demo. To try the chat system, please use a regular account."}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return <ChatContent />;
 }
 
 export default Chat;
