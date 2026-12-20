@@ -13,8 +13,7 @@ function BillingCardModal({
   return (
     <AnimatePresence>
       {isModalOpen && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center">
-          {/* Full-screen Backdrop */}
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto p-3 sm:p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -23,12 +22,11 @@ function BillingCardModal({
             className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm"
           />
 
-          {/* Content Box */}
           <motion.div
             initial={{ scale: 0.95, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 10 }}
-            className="relative z-10 w-full max-w-md p-6 rounded-3xl border shadow-2xl overflow-hidden mx-4"
+            className="relative z-10 w-full max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh] overflow-y-auto min-w-0 p-4 sm:p-6 rounded-3xl border shadow-2xl"
             style={{
               background: "var(--bg-card)",
               borderColor: "var(--border)",
@@ -83,10 +81,10 @@ function BillingCardModal({
                 />
               </div>
 
-              <div className="flex gap-3 pt-2">
+              <div className="flex flex-col-reverse min-[400px]:flex-row gap-3 pt-2">
                 <button
                   type="submit"
-                  className="flex-1 h-10 rounded-xl bg-indigo-600 text-white font-semibold text-xs hover:bg-indigo-700 transition"
+                  className="flex-1 min-w-0 h-11 rounded-xl bg-indigo-600 text-white font-semibold text-xs hover:bg-indigo-700 transition"
                 >
                   {t.billingPage.saveCard}
                 </button>
@@ -94,7 +92,7 @@ function BillingCardModal({
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 h-10 rounded-xl border text-xs font-semibold text-slate-500"
+                  className="w-full min-[400px]:w-auto px-5 h-11 rounded-xl border text-xs font-semibold text-slate-500"
                   style={{ borderColor: "var(--border)" }}
                 >
                   {t.billingPage.cancel}
@@ -109,4 +107,3 @@ function BillingCardModal({
 }
 
 export default BillingCardModal;
-

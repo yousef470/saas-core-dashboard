@@ -1,4 +1,3 @@
-
 import IntegrationCard from "./IntegrationCard";
 
 export default function IntegrationsList({
@@ -9,21 +8,8 @@ export default function IntegrationsList({
 }) {
   if (!items?.length) {
     return (
-      <div
-        className="
-          rounded-3xl
-          border
-          border-dashed
-          border-slate-300
-          bg-white
-          px-6
-          py-12
-          text-center
-          dark:border-white/10
-          dark:bg-[#111827]
-        "
-      >
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center sm:rounded-3xl sm:px-6 sm:py-12 dark:border-white/10 dark:bg-[#111827]">
+        <p className="break-words text-sm text-slate-500 dark:text-slate-400">
           {t.integrationsPage.noIntegrations ||
             "No integrations available."}
         </p>
@@ -32,7 +18,7 @@ export default function IntegrationsList({
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-4 sm:gap-6">
       {items.map((item) => (
         <IntegrationCard
           key={item.id}
@@ -45,4 +31,3 @@ export default function IntegrationsList({
     </div>
   );
 }
-

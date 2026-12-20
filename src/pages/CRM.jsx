@@ -571,8 +571,8 @@ function CRM() {
   // =========================================
 
   return (
-    <div className="animate-fade-in pb-10">
-      <div className="space-y-6">
+    <div className="w-full min-w-0 animate-fade-in pb-6 sm:pb-10">
+      <div className="w-full min-w-0 space-y-4 sm:space-y-6">
         <CRMHeader t={t} />
 
         <CRMStats
@@ -623,12 +623,14 @@ function CRM() {
         />
       </div>
 
-      <CRMPagination
-        t={t}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        setCurrentPage={setCurrentPage}
-      />
+      <div className="w-full min-w-0">
+        <CRMPagination
+          t={t}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          setCurrentPage={setCurrentPage}
+        />
+      </div>
 
       <AddCustomerModal
         t={t}

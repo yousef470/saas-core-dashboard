@@ -10,7 +10,7 @@ function InputField({
   placeholder,
 }) {
   return (
-    <div>
+    <div className="min-w-0">
       <label
         className="mb-2 block text-sm font-medium"
         style={{ color: "var(--text-main)" }}
@@ -25,7 +25,7 @@ function InputField({
         max={max}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all focus:ring-2"
+        className="w-full min-w-0 rounded-xl px-3 sm:px-4 py-3 text-sm outline-none transition-all focus:ring-2"
         style={{
           backgroundColor: "var(--bg-main)",
           color: "var(--text-main)",
@@ -69,24 +69,24 @@ export default function CustomerProductSaleModal({
   const total = quantity * unitPrice;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto p-3 sm:p-4">
       <div
         className="absolute inset-0 bg-black/40 backdrop-blur-[3px]"
         onClick={onClose}
       />
 
       <div
-        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl shadow-2xl"
+        className="relative z-10 my-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh] w-full max-w-lg min-w-0 overflow-y-auto overscroll-contain rounded-2xl sm:rounded-3xl shadow-2xl"
         style={{
           backgroundColor: "var(--bg-card)",
         }}
       >
         {/* HEADER */}
 
-        <div className="flex items-start justify-between gap-4 px-6 pb-4 pt-6">
-          <div className="flex items-start gap-3">
+        <div className="flex items-start justify-between gap-3 px-4 sm:px-6 pb-4 pt-5 sm:pt-6">
+          <div className="flex min-w-0 items-start gap-3">
             <div
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+              className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl"
               style={{
                 backgroundColor:
                   "color-mix(in srgb, var(--primary-color) 9%, transparent)",
@@ -96,9 +96,9 @@ export default function CustomerProductSaleModal({
               <ShoppingBag size={18} />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <h2
-                className="text-lg font-semibold"
+                className="text-base sm:text-lg font-semibold break-words"
                 style={{
                   color: "var(--text-main)",
                 }}
@@ -109,7 +109,7 @@ export default function CustomerProductSaleModal({
               </h2>
 
               <p
-                className="mt-1 text-sm"
+                className="mt-1 text-xs sm:text-sm break-words"
                 style={{
                   color: "var(--text-muted)",
                 }}
@@ -133,7 +133,7 @@ export default function CustomerProductSaleModal({
             type="button"
             onClick={onClose}
             aria-label={isArabic ? "إغلاق" : "Close"}
-            className="rounded-xl p-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="shrink-0 rounded-xl p-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
             style={{
               color: "var(--text-muted)",
             }}
@@ -146,11 +146,11 @@ export default function CustomerProductSaleModal({
 
         <form
           onSubmit={onSubmit}
-          className="space-y-5 px-6 pb-6"
+          className="space-y-4 sm:space-y-5 px-4 sm:px-6 pb-5 sm:pb-6"
         >
           {/* PRODUCT */}
 
-          <div>
+          <div className="min-w-0">
             <label
               className="mb-2 block text-sm font-medium"
               style={{
@@ -185,7 +185,7 @@ export default function CustomerProductSaleModal({
                     : "",
                 }));
               }}
-              className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all focus:ring-2"
+              className="w-full min-w-0 rounded-xl px-3 sm:px-4 py-3 text-sm outline-none transition-all focus:ring-2"
               style={{
                 backgroundColor: "var(--bg-main)",
                 color: "var(--text-main)",
@@ -218,7 +218,7 @@ export default function CustomerProductSaleModal({
 
           {/* QUANTITY + PRICE */}
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4 sm:gap-5">
             <InputField
               label={isArabic ? "الكمية" : "Quantity"}
               type="number"
@@ -255,7 +255,7 @@ export default function CustomerProductSaleModal({
 
           {/* PAYMENT METHOD */}
 
-          <div>
+          <div className="min-w-0">
             <label
               className="mb-2 block text-sm font-medium"
               style={{
@@ -276,7 +276,7 @@ export default function CustomerProductSaleModal({
                 }))
               }
               required
-              className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all focus:ring-2"
+              className="w-full min-w-0 rounded-xl px-3 sm:px-4 py-3 text-sm outline-none transition-all focus:ring-2"
               style={{
                 backgroundColor: "var(--bg-main)",
                 color: "var(--text-main)",
@@ -316,13 +316,13 @@ export default function CustomerProductSaleModal({
 
           {selectedProduct && (
             <div
-              className="rounded-2xl px-4 py-3"
+              className="rounded-2xl px-3 sm:px-4 py-3"
               style={{
                 backgroundColor:
                   "color-mix(in srgb, var(--primary-color) 6%, transparent)",
               }}
             >
-              <div className="flex items-center justify-between gap-4 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span
                   style={{
                     color: "var(--text-muted)",
@@ -348,12 +348,12 @@ export default function CustomerProductSaleModal({
           {/* TOTAL */}
 
           <div
-            className="rounded-2xl px-4 py-4"
+            className="rounded-2xl px-3 sm:px-4 py-4"
             style={{
               backgroundColor: "var(--bg-main)",
             }}
           >
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span
                 className="text-sm"
                 style={{
@@ -378,7 +378,7 @@ export default function CustomerProductSaleModal({
 
           {/* NOTES */}
 
-          <div>
+          <div className="min-w-0">
             <label
               className="mb-2 block text-sm font-medium"
               style={{
@@ -404,7 +404,7 @@ export default function CustomerProductSaleModal({
                   ? "أي ملاحظات عن عملية البيع..."
                   : "Any notes about this sale..."
               }
-              className="w-full resize-none rounded-xl px-4 py-3 text-sm outline-none transition-all focus:ring-2"
+              className="w-full min-w-0 resize-none rounded-xl px-3 sm:px-4 py-3 text-sm outline-none transition-all focus:ring-2"
               style={{
                 backgroundColor: "var(--bg-main)",
                 color: "var(--text-main)",
@@ -416,11 +416,11 @@ export default function CustomerProductSaleModal({
 
           {/* ACTIONS */}
 
-          <div className="flex gap-3 pt-2">
+          <div className="flex flex-col min-[420px]:flex-row gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="w-full min-w-0 flex-1 rounded-xl px-4 py-3 min-[420px]:py-2.5 text-sm font-semibold transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
               style={{
                 backgroundColor: "var(--bg-main)",
                 color: "var(--text-main)",
@@ -431,7 +431,7 @@ export default function CustomerProductSaleModal({
 
             <button
               type="submit"
-              className="flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:opacity-90 active:scale-[0.98]"
+              className="w-full min-w-0 flex-1 rounded-xl px-4 py-3 min-[420px]:py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:opacity-90 active:scale-[0.98]"
               style={{
                 backgroundColor:
                   "var(--primary-color)",

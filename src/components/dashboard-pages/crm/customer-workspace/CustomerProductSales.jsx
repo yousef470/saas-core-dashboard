@@ -38,6 +38,7 @@ export default function CustomerProductSales({
     <div
       className="
         w-full
+        min-w-0
         rounded-2xl sm:rounded-3xl
         border
         border-slate-200/80
@@ -52,14 +53,14 @@ export default function CustomerProductSales({
       {/* Header */}
       <div
         className="
-          px-5 sm:px-6
-          py-5
+          px-4 sm:px-6
+          py-4 sm:py-5
           border-b
           border-slate-200/80
           dark:border-slate-800
         "
       >
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-3 sm:gap-4 min-w-0">
           <div className="min-w-0">
             <h2
               className="
@@ -67,11 +68,10 @@ export default function CustomerProductSales({
                 font-semibold
                 text-slate-900
                 dark:text-white
+                break-words
               "
             >
-              {isArabic
-                ? "مبيعات المنتجات"
-                : "Product Sales"}
+              {isArabic ? "مبيعات المنتجات" : "Product Sales"}
             </h2>
 
             <p
@@ -80,6 +80,7 @@ export default function CustomerProductSales({
                 text-sm
                 text-slate-500
                 dark:text-slate-400
+                break-words
               "
             >
               {isArabic
@@ -120,9 +121,9 @@ export default function CustomerProductSales({
             flex-col
             items-center
             justify-center
-            min-h-[280px]
-            px-6
-            py-10
+            min-h-[240px] sm:min-h-[280px]
+            px-4 sm:px-6
+            py-8 sm:py-10
             text-center
           "
         >
@@ -151,9 +152,7 @@ export default function CustomerProductSales({
               dark:text-white
             "
           >
-            {isArabic
-              ? "لا توجد مبيعات"
-              : "No sales yet"}
+            {isArabic ? "لا توجد مبيعات" : "No sales yet"}
           </h3>
 
           <p
@@ -189,7 +188,8 @@ export default function CustomerProductSales({
               <div
                 key={sale.id}
                 className="
-                  p-5 sm:p-6
+                  p-4 sm:p-6
+                  min-w-0
                   transition-colors
                   hover:bg-slate-50/70
                   dark:hover:bg-slate-800/30
@@ -199,10 +199,11 @@ export default function CustomerProductSales({
                   className="
                     flex
                     flex-col
-                    gap-5
+                    gap-4 sm:gap-5
                     lg:flex-row
                     lg:items-center
                     lg:justify-between
+                    min-w-0
                   "
                 >
                   {/* Sale Info */}
@@ -210,15 +211,14 @@ export default function CustomerProductSales({
                     className="
                       flex
                       items-start
-                      gap-4
+                      gap-3 sm:gap-4
                       min-w-0
                     "
                   >
                     {/* Product Icon */}
                     <div
                       className="
-                        w-12
-                        h-12
+                        w-10 h-10 sm:w-12 sm:h-12
                         shrink-0
                         rounded-2xl
                         flex
@@ -240,7 +240,7 @@ export default function CustomerProductSales({
                           font-semibold
                           text-slate-900
                           dark:text-white
-                          truncate
+                          break-words
                         "
                       >
                         {sale.productName || "-"}
@@ -252,7 +252,7 @@ export default function CustomerProductSales({
                           flex
                           flex-wrap
                           items-center
-                          gap-x-4
+                          gap-x-3 sm:gap-x-4
                           gap-y-2
                           text-xs
                           text-slate-500
@@ -265,14 +265,12 @@ export default function CustomerProductSales({
                             inline-flex
                             items-center
                             gap-1.5
+                            min-w-0
                           "
                         >
                           <CalendarDays
                             size={14}
-                            className="
-                              text-slate-400
-                              dark:text-slate-500
-                            "
+                            className="shrink-0 text-slate-400 dark:text-slate-500"
                           />
 
                           {formatDate(sale.soldAt)}
@@ -325,16 +323,22 @@ export default function CustomerProductSales({
                       flex
                       items-center
                       justify-between
-                      gap-5
+                      gap-4
                       lg:justify-end
                       shrink-0
+                      w-full
+                      lg:w-auto
+                      pt-3
+                      lg:pt-0
+                      border-t
+                      border-slate-100
+                      dark:border-slate-800
+                      lg:border-0
                     "
                   >
                     <div
                       className={
-                        isArabic
-                          ? "text-right"
-                          : "text-left"
+                        isArabic ? "text-right" : "text-left"
                       }
                     >
                       <p
@@ -344,9 +348,7 @@ export default function CustomerProductSales({
                           dark:text-slate-500
                         "
                       >
-                        {isArabic
-                          ? "الإجمالي"
-                          : "Total"}
+                        {isArabic ? "الإجمالي" : "Total"}
                       </p>
 
                       <p
@@ -356,6 +358,7 @@ export default function CustomerProductSales({
                           font-bold
                           text-slate-900
                           dark:text-white
+                          break-words
                         "
                       >
                         {formatPrice(sale.total)}
@@ -364,8 +367,7 @@ export default function CustomerProductSales({
 
                     <div
                       className="
-                        w-10
-                        h-10
+                        w-9 h-9 sm:w-10 sm:h-10
                         shrink-0
                         rounded-xl
                         bg-emerald-50
@@ -386,15 +388,16 @@ export default function CustomerProductSales({
                 {sale.notes && (
                   <div
                     className="
-                      mt-5
+                      mt-4 sm:mt-5
+                      min-w-0
                       rounded-2xl
                       border
                       border-slate-200/70
                       dark:border-slate-700/60
                       bg-slate-50
                       dark:bg-slate-800/40
-                      px-4
-                      py-3.5
+                      px-3 sm:px-4
+                      py-3 sm:py-3.5
                     "
                   >
                     <p
@@ -406,9 +409,7 @@ export default function CustomerProductSales({
                         dark:text-slate-500
                       "
                     >
-                      {isArabic
-                        ? "ملاحظات"
-                        : "Notes"}
+                      {isArabic ? "ملاحظات" : "Notes"}
                     </p>
 
                     <p
@@ -417,6 +418,8 @@ export default function CustomerProductSales({
                         leading-6
                         text-slate-600
                         dark:text-slate-300
+                        whitespace-pre-wrap
+                        break-words
                       "
                     >
                       {sale.notes}

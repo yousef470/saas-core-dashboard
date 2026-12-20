@@ -49,35 +49,40 @@ export default function Showcase() {
   return (
     <section
       id="showcase"
-      className="py-32 bg-slate-50 dark:bg-[#050b16] transition-colors"
+      className="overflow-hidden bg-slate-50 py-16 transition-colors dark:bg-[#050b16] sm:py-20 lg:py-32"
     >
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
 
         {/* Header */}
 
-        <h2 className="text-5xl font-black text-center text-slate-900 dark:text-white">
-          {lang === "ar"
-            ? "استكشف جميع لوحات التحكم"
-            : "Explore Every Dashboard"}
+        <h2 className="break-words text-center text-3xl font-black leading-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-white">
+          {active
+            ? lang === "ar"
+              ? `استكشف ${activeTitle}`
+              : `Explore ${activeTitle}`
+            : lang === "ar"
+              ? "استكشف منصتنا"
+              : "Explore Our Platform"}
         </h2>
 
-        <p className="text-center text-slate-600 dark:text-slate-400 mt-6 mb-16">
+        <p className="mx-auto mt-4 mb-10 max-w-2xl text-center text-sm leading-6 text-slate-600 sm:mt-6 sm:mb-14 sm:text-base sm:leading-7 lg:mb-16 dark:text-slate-400">
           {lang === "ar"
-            ? "استعرض جميع الصفحات الرئيسية المتوفرة في SaaS Core Pro."
-            : "Preview every major page included in SaaS Core Pro."}
+            ? "اكتشف صفحات المنصة واستكشف الإمكانيات والتجارب المتاحة."
+            : "Discover the platform's pages and explore its features and experiences."}
         </p>
 
         {/* Tabs */}
 
-        <div className="flex flex-wrap justify-center gap-4 mb-12">
+        <div className="mb-8 flex flex-wrap justify-center gap-2 sm:mb-12 sm:gap-4">
           {enabledPages.map((page) => {
             const title = getLocalizedValue(page.title);
 
             return (
               <button
                 key={page.id}
+                type="button"
                 onClick={() => setActiveId(page.id)}
-                className={`px-5 py-3 rounded-xl transition-all duration-300 font-medium ${
+                className={`max-w-full break-words rounded-xl px-3 py-2 text-xs font-medium transition-all duration-300 sm:px-5 sm:py-3 sm:text-sm ${
                   active?.id === page.id
                     ? "bg-indigo-600 text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-[#111827] dark:text-slate-400 dark:hover:bg-[#1e293b]"
@@ -92,12 +97,11 @@ export default function Showcase() {
         {/* Content */}
 
         {active && (
-          <div className="grid lg:grid-cols-[0.42fr_0.58fr] gap-14 items-center">
+          <div className="grid min-w-0 items-center gap-8 lg:grid-cols-[0.42fr_0.58fr] lg:gap-14">
 
             {/* LEFT */}
 
-            <div className="min-h-[320px]">
-
+            <div className="min-w-0">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={`${active.id}-${lang}`}
@@ -114,58 +118,53 @@ export default function Showcase() {
                     x: lang === "ar" ? -20 : 20,
                   }}
                   transition={{ duration: 0.3 }}
-                  className="min-h-[320px]"
                   dir={lang === "ar" ? "rtl" : "ltr"}
                 >
-
-                  <h3 className="text-4xl font-bold text-slate-900 dark:text-white mb-6">
+                  <h3 className="mb-4 break-words text-2xl font-bold leading-tight text-slate-900 sm:mb-6 sm:text-3xl lg:text-4xl dark:text-white">
                     {activeTitle}
                   </h3>
 
-                  <p className="text-slate-600 dark:text-slate-400 leading-8 text-lg mb-8">
+                  <p className="mb-6 text-sm leading-7 text-slate-600 sm:mb-8 sm:text-base sm:leading-8 lg:text-lg dark:text-slate-400">
                     {activeDescription}
                   </p>
 
-                  <div className="space-y-4">
+                  <div className="space-y-3 sm:space-y-4">
                     {activeBullets.map((item, index) => (
                       <div
                         key={`${active.id}-${index}`}
-                        className="flex items-center gap-3 text-slate-700 dark:text-slate-300"
+                        className="flex items-start gap-3 text-sm leading-6 text-slate-700 sm:text-base dark:text-slate-300"
                       >
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0" />
+                        <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-emerald-500 dark:bg-emerald-400" />
 
-                        <span>
+                        <span className="min-w-0 break-words">
                           {item}
                         </span>
                       </div>
                     ))}
                   </div>
-
                 </motion.div>
               </AnimatePresence>
-
             </div>
 
             {/* RIGHT */}
 
-            <div className="relative">
+            <div className="relative min-w-0">
+              <div className="absolute -inset-3 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-violet-500/10 to-pink-500/10 blur-2xl sm:-inset-6 sm:rounded-[32px] sm:blur-3xl dark:from-indigo-600/20 dark:via-violet-600/20 dark:to-pink-600/20" />
 
-              <div className="absolute -inset-6 rounded-[32px] bg-gradient-to-r from-indigo-500/10 via-violet-500/10 to-pink-500/10 dark:from-indigo-600/20 dark:via-violet-600/20 dark:to-pink-600/20 blur-3xl" />
-
-              <div className="relative rounded-[28px] overflow-hidden border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0b1224] shadow-2xl shadow-indigo-900/10 dark:shadow-indigo-900/40">
+              <div className="relative min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-indigo-900/10 sm:rounded-[28px] dark:border-white/10 dark:bg-[#0b1224] dark:shadow-indigo-900/40">
 
                 {/* Browser Bar */}
 
-                <div className="h-12 bg-slate-100 border-b border-slate-200 dark:bg-[#111827] dark:border-white/5 flex items-center px-5 gap-2">
+                <div className="flex h-10 min-w-0 items-center gap-1.5 border-b border-slate-200 bg-slate-100 px-3 sm:h-12 sm:gap-2 sm:px-5 dark:border-white/5 dark:bg-[#111827]">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-red-500 sm:h-3 sm:w-3" />
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-yellow-500 sm:h-3 sm:w-3" />
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-green-500 sm:h-3 sm:w-3" />
 
-                  <span className="w-3 h-3 rounded-full bg-red-500" />
-                  <span className="w-3 h-3 rounded-full bg-yellow-500" />
-                  <span className="w-3 h-3 rounded-full bg-green-500" />
-
-                  <div className="ml-6 h-7 rounded-lg bg-slate-200 text-slate-500 dark:bg-[#1e293b] dark:text-slate-400 flex items-center px-4 text-xs">
-                    app.saascore.pro/{active.slug}
+                  <div className="ml-2 flex h-6 min-w-0 flex-1 items-center overflow-hidden rounded-lg bg-slate-200 px-2 text-[10px] text-slate-500 sm:ml-6 sm:h-7 sm:px-4 sm:text-xs dark:bg-[#1e293b] dark:text-slate-400">
+                    <span className="truncate">
+                      app.saascore.pro/{active.slug}
+                    </span>
                   </div>
-
                 </div>
 
                 {/* Live Preview */}
@@ -173,17 +172,21 @@ export default function Showcase() {
                 <div
                   className={`
                     absolute
-                    top-16
-                    ${lang === "ar" ? "left-5" : "right-5"}
-                    px-3
-                    py-1
+                    top-12
+                    z-10
+                    ${lang === "ar" ? "left-3 sm:left-5" : "right-3 sm:right-5"}
                     rounded-full
                     bg-emerald-500/10
-                    dark:bg-emerald-500/20
-                    text-emerald-600
-                    dark:text-emerald-400
-                    text-xs
+                    px-2
+                    py-1
+                    text-[10px]
                     font-semibold
+                    text-emerald-600
+                    sm:top-16
+                    sm:px-3
+                    sm:text-xs
+                    dark:bg-emerald-500/20
+                    dark:text-emerald-400
                   `}
                 >
                   {lang === "ar"
@@ -195,7 +198,6 @@ export default function Showcase() {
 
                 {active.image && (
                   <AnimatePresence mode="wait">
-
                     <motion.img
                       key={`${active.id}-${active.image}`}
                       src={active.image}
@@ -215,19 +217,15 @@ export default function Showcase() {
                       transition={{
                         duration: 0.3,
                       }}
-                      className="w-full object-cover hover:scale-[1.02] transition-all duration-500"
+                      loading="lazy"
+                      className="block h-auto w-full object-contain transition-transform duration-500 hover:scale-[1.02]"
                     />
-
                   </AnimatePresence>
                 )}
-
               </div>
-
             </div>
-
           </div>
         )}
-
       </div>
     </section>
   );

@@ -13,25 +13,25 @@ export default function HeroManagement() {
   const management = t?.heroManagement || {};
 
   return (
-    <div className="mx-auto max-w-7xl space-y-10 p-6 md:p-8">
+    <div className="mx-auto w-full max-w-7xl min-w-0 space-y-6 p-4 sm:space-y-8 sm:p-6 md:p-8">
 
       {/* Header Section */}
-      <div className="border-b border-slate-200 pb-5 dark:border-white/10">
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white md:text-4xl">
+      <div className="min-w-0 border-b border-slate-200 pb-5 dark:border-white/10">
+        <h1 className="break-words text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl md:text-4xl">
           {management.title || "Hero Management"}
         </h1>
 
-        <p className="mt-2 text-base text-slate-500 dark:text-slate-400">
+        <p className="mt-2 break-words text-sm text-slate-500 dark:text-slate-400 sm:text-base">
           {management.subtitle ||
             "Customize your landing page hero section in real-time."}
         </p>
       </div>
 
       {/* Main Grid Layout */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
 
         {/* Left / Main Column */}
-        <div className="space-y-8 lg:col-span-2">
+        <div className="min-w-0 space-y-6 sm:space-y-8 lg:col-span-2">
           <HeroContentCard />
           <HeroButtonsCard />
           <HeroTechStackCard />
@@ -39,13 +39,13 @@ export default function HeroManagement() {
         </div>
 
         {/* Right / Side Column */}
-        <div className="space-y-8">
+        <div className="min-w-0 space-y-6 sm:space-y-8">
           <HeroImageCard />
         </div>
       </div>
 
       {/* Footer / Actions */}
-      <div className="border-t border-slate-200 pt-6 dark:border-white/10">
+      <div className="min-w-0 border-t border-slate-200 pt-5 dark:border-white/10 sm:pt-6">
         <HeroFooter />
       </div>
 

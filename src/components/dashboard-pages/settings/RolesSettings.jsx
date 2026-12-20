@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   Plus,
@@ -158,15 +157,15 @@ function RolesSettings() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8 min-w-0">
 
       {/* Header */}
-      <div>
-        <h2 className="text-2xl font-bold">
+      <div className="min-w-0">
+        <h2 className="text-xl sm:text-2xl font-bold break-words">
           {t.settingsPage.roles?.title || "Roles"}
         </h2>
 
-        <p className="text-sm text-slate-500 mt-1">
+        <p className="text-sm text-slate-500 mt-1 break-words">
           {t.settingsPage.roles?.description ||
             "Create and manage roles for your team members."}
         </p>
@@ -174,15 +173,15 @@ function RolesSettings() {
 
       {/* Add Role */}
       <div
-        className="p-5 rounded-3xl border"
+        className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl border min-w-0"
         style={{
           background: "var(--bg-card)",
           borderColor: "var(--border)",
         }}
       >
-        <div className="flex flex-col md:flex-row gap-3">
+        <div className="flex flex-col md:flex-row gap-3 min-w-0">
 
-          <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-3">
 
             {/* English */}
             <input
@@ -201,7 +200,7 @@ function RolesSettings() {
                   ?.newRoleEnglishPlaceholder ||
                 "Role name in English..."
               }
-              className="w-full h-12 px-4 rounded-xl border bg-white dark:bg-slate-900 outline-none focus:border-indigo-500"
+              className="w-full min-w-0 h-11 sm:h-12 px-3 sm:px-4 rounded-xl border bg-white dark:bg-slate-900 outline-none focus:border-indigo-500 text-sm sm:text-base"
               style={{
                 borderColor: "var(--border)",
               }}
@@ -225,7 +224,7 @@ function RolesSettings() {
                 "اسم الدور بالعربية..."
               }
               dir="rtl"
-              className="w-full h-12 px-4 rounded-xl border bg-white dark:bg-slate-900 outline-none focus:border-indigo-500"
+              className="w-full min-w-0 h-11 sm:h-12 px-3 sm:px-4 rounded-xl border bg-white dark:bg-slate-900 outline-none focus:border-indigo-500 text-sm sm:text-base"
               style={{
                 borderColor: "var(--border)",
               }}
@@ -236,7 +235,7 @@ function RolesSettings() {
           <button
             type="button"
             onClick={handleAddRole}
-            className="h-12 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition flex items-center justify-center gap-2"
+            className="w-full md:w-auto shrink-0 h-11 sm:h-12 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition flex items-center justify-center gap-2"
           >
             <Plus size={18} />
 
@@ -246,7 +245,7 @@ function RolesSettings() {
         </div>
 
         {error && (
-          <p className="text-sm text-red-500 mt-3">
+          <p className="text-sm text-red-500 mt-3 break-words">
             {error}
           </p>
         )}
@@ -254,14 +253,14 @@ function RolesSettings() {
 
       {/* Roles List */}
       <div
-        className="rounded-3xl border overflow-hidden"
+        className="rounded-2xl sm:rounded-3xl border overflow-hidden min-w-0"
         style={{
           background: "var(--bg-card)",
           borderColor: "var(--border)",
         }}
       >
         <div
-          className="px-6 py-4 border-b text-xs font-bold uppercase tracking-wider text-slate-500"
+          className="px-4 sm:px-6 py-4 border-b text-xs font-bold uppercase tracking-wider text-slate-500"
           style={{
             borderColor: "var(--border)",
           }}
@@ -278,18 +277,18 @@ function RolesSettings() {
             return (
               <div
                 key={role.id}
-                className="px-6 py-5 border-b last:border-b-0"
+                className="px-3 sm:px-6 py-4 sm:py-5 border-b last:border-b-0"
                 style={{
                   borderColor: "var(--border)",
                 }}
               >
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 min-w-0">
 
                   {/* Role Info */}
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-start sm:items-center gap-3 min-w-0">
 
                     <div
-                      className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
+                      className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 ${
                         role.system
                           ? "bg-indigo-500/10 text-indigo-500"
                           : "bg-slate-500/10 text-slate-500"
@@ -302,10 +301,10 @@ function RolesSettings() {
                       )}
                     </div>
 
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
 
                       {isEditing ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 min-w-0">
 
                           {/* English Edit */}
                           <input
@@ -329,7 +328,7 @@ function RolesSettings() {
                             }}
                             autoFocus
                             placeholder="English name"
-                            className="h-10 px-3 rounded-xl border bg-white dark:bg-slate-900 outline-none focus:border-indigo-500"
+                            className="w-full min-w-0 h-10 px-3 rounded-xl border bg-white dark:bg-slate-900 outline-none focus:border-indigo-500 text-sm"
                             style={{
                               borderColor:
                                 "var(--border)",
@@ -358,7 +357,7 @@ function RolesSettings() {
                             }}
                             placeholder="الاسم بالعربية"
                             dir="rtl"
-                            className="h-10 px-3 rounded-xl border bg-white dark:bg-slate-900 outline-none focus:border-indigo-500"
+                            className="w-full min-w-0 h-10 px-3 rounded-xl border bg-white dark:bg-slate-900 outline-none focus:border-indigo-500 text-sm"
                             style={{
                               borderColor:
                                 "var(--border)",
@@ -367,15 +366,15 @@ function RolesSettings() {
 
                         </div>
                       ) : (
-                        <div>
-                          <p className="font-semibold truncate">
+                        <div className="min-w-0">
+                          <p className="font-semibold break-words">
                             {getRoleDisplayName(role)}
                           </p>
 
                           {typeof role.name ===
                             "object" &&
                             role.name.ar && (
-                              <p className="text-sm text-slate-500 truncate mt-0.5">
+                              <p className="text-sm text-slate-500 break-words mt-0.5">
                                 {role.name.ar}
                               </p>
                             )}
@@ -396,7 +395,7 @@ function RolesSettings() {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap md:justify-end">
 
                     {role.system ? (
                       <span className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-500/10 text-slate-500">
@@ -409,7 +408,7 @@ function RolesSettings() {
                         <button
                           type="button"
                           onClick={handleCancelEdit}
-                          className="h-10 px-4 rounded-xl border hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                          className="flex-1 sm:flex-none h-10 px-4 rounded-xl border hover:bg-slate-100 dark:hover:bg-slate-800 transition text-sm"
                           style={{
                             borderColor:
                               "var(--border)",
@@ -427,7 +426,7 @@ function RolesSettings() {
                               role.id
                             )
                           }
-                          className="h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition"
+                          className="flex-1 sm:flex-none h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition text-sm"
                         >
                           {t.settingsPage.roles
                             ?.save ||
@@ -479,11 +478,11 @@ function RolesSettings() {
       </div>
 
       {/* Reset */}
-      <div className="flex justify-end">
+      <div className="flex justify-stretch sm:justify-end">
         <button
           type="button"
           onClick={handleResetRoles}
-          className="h-11 px-4 rounded-xl border border-red-500/20 text-red-500 hover:bg-red-500/10 transition flex items-center gap-2"
+          className="w-full sm:w-auto min-h-11 px-4 rounded-xl border border-red-500/20 text-red-500 hover:bg-red-500/10 transition flex items-center justify-center gap-2 text-sm"
         >
           <RotateCcw size={17} />
 
@@ -493,13 +492,13 @@ function RolesSettings() {
       </div>
 
       {/* Info */}
-      <div className="p-4 rounded-2xl border border-indigo-500/20 bg-indigo-500/5">
+      <div className="p-4 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 min-w-0">
         <p className="text-sm font-semibold text-indigo-500">
           {t.settingsPage.roles?.infoTitle ||
             "About Roles"}
         </p>
 
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-slate-500 mt-1 leading-relaxed break-words">
           {t.settingsPage.roles?.infoDescription ||
             "System roles are protected. Custom roles can be edited or deleted. Permissions for each role can be configured from the Permissions tab."}
         </p>
@@ -510,4 +509,3 @@ function RolesSettings() {
 }
 
 export default RolesSettings;
-

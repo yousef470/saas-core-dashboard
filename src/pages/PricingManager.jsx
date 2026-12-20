@@ -25,6 +25,7 @@ export default function PricingManager() {
         ar: value.ar || "",
       };
     }
+
     return {
       en: typeof value === "string" ? value : "",
       ar: "",
@@ -89,8 +90,10 @@ export default function PricingManager() {
 
   const handleDeletePlan = (id) => {
     const updatedPlans = plans.filter((plan) => plan.id !== id);
+
     setPlans(updatedPlans);
     savePricing(updatedPlans);
+
     if (modalPlan?.id === id) handleCloseModal();
   };
 
@@ -107,6 +110,7 @@ export default function PricingManager() {
   const updateModalLocalizedField = (field, language, value) => {
     setModalPlan((prev) => {
       const current = normalizeLocalizedValue(prev[field]);
+
       return {
         ...prev,
         [field]: { ...current, [language]: value },
@@ -119,7 +123,9 @@ export default function PricingManager() {
       const features = normalizeFeatures(prev.features);
       const updated = [...features];
       const currentFeature = normalizeLocalizedValue(updated[index]);
+
       updated[index] = { ...currentFeature, [language]: value };
+
       return { ...prev, features: updated };
     });
   };
@@ -145,26 +151,33 @@ export default function PricingManager() {
 
   return (
     <>
-      <div className="space-y-8 text-slate-900 dark:text-white">
+      <div className="w-full min-w-0 space-y-5 overflow-x-hidden text-slate-900 dark:text-white sm:space-y-8">
         <PricingHeader
           t={t}
           onRestore={handleRestore}
           onOpenAddModal={handleOpenAddModal}
         />
 
-        <PricingStats t={t} plansCount={plans.length} maxPrice={maxPrice} />
+        <div className="min-w-0">
+          <PricingStats
+            t={t}
+            plansCount={plans.length}
+            maxPrice={maxPrice}
+          />
+        </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
           {plans.map((plan) => (
-            <PlanCard
-              key={plan.id}
-              plan={plan}
-              t={t}
-              normalizeLocalizedValue={normalizeLocalizedValue}
-              normalizeFeatures={normalizeFeatures}
-              onDelete={handleDeletePlan}
-              onEdit={handleOpenEditModal}
-            />
+            <div key={plan.id} className="min-w-0">
+              <PlanCard
+                plan={plan}
+                t={t}
+                normalizeLocalizedValue={normalizeLocalizedValue}
+                normalizeFeatures={normalizeFeatures}
+                onDelete={handleDeletePlan}
+                onEdit={handleOpenEditModal}
+              />
+            </div>
           ))}
         </div>
       </div>

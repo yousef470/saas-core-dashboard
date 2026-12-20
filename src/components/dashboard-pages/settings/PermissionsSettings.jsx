@@ -54,24 +54,24 @@ function PermissionsSettings() {
   const actionKeys = ["view", "create", "edit", "delete", "manage"];
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 p-4 sm:p-6">
+    <div className="w-full max-w-6xl mx-auto space-y-5 sm:space-y-6 p-3 sm:p-4 lg:p-6 min-w-0">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800 min-w-0">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white break-words">
             {getLocalizedText(t?.settingsPage?.permissions?.title)}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 break-words">
             {getLocalizedText(t?.settingsPage?.permissions?.description)}
           </p>
         </div>
 
         {/* Role Select Bar */}
-        <div className="flex items-center gap-3 bg-slate-100 dark:bg-slate-800/60 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700/50">
+        <div className="flex flex-wrap items-center gap-2 bg-slate-100 dark:bg-slate-800/60 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700/50 w-full xl:w-auto min-w-0">
           <select
             value={selectedRole}
             onChange={(e) => setSelectedRole(e.target.value)}
-            className="h-10 px-3 pr-8 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-medium text-sm border-0 outline-none shadow-sm focus:ring-2 focus:ring-indigo-500 transition cursor-pointer"
+            className="flex-1 min-w-0 h-10 px-3 pr-8 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-medium text-sm border-0 outline-none shadow-sm focus:ring-2 focus:ring-indigo-500 transition cursor-pointer"
           >
             {roles?.map((role) => (
               <option key={role.id} value={role.id}>
@@ -84,7 +84,7 @@ function PermissionsSettings() {
             <button
               type="button"
               onClick={handleReset}
-              className="h-10 px-4 rounded-xl text-xs font-semibold text-red-600 hover:text-white border border-red-500/30 hover:bg-red-500 active:scale-95 transition-all duration-200"
+              className="shrink-0 min-h-10 px-3 sm:px-4 rounded-xl text-xs font-semibold text-red-600 hover:text-white border border-red-500/30 hover:bg-red-500 active:scale-95 transition-all duration-200"
             >
               {getLocalizedText(t?.settingsPage?.permissions?.reset)}
             </button>
@@ -94,15 +94,15 @@ function PermissionsSettings() {
 
       {/* Role Context Alert */}
       {isOwner && (
-        <div className="flex items-start gap-4 p-4 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-indigo-500/20 backdrop-blur-sm">
-          <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-bold text-xs uppercase tracking-wider">
+        <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4 p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-indigo-500/20 backdrop-blur-sm">
+          <div className="shrink-0 p-2 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-bold text-xs uppercase tracking-wider">
             Protected
           </div>
-          <div>
-            <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <div className="min-w-0">
+            <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 break-words">
               {getLocalizedText(t?.settingsPage?.permissions?.ownerFullAccess)}
             </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 break-words">
               {getLocalizedText(t?.settingsPage?.permissions?.ownerProtected)}
             </p>
           </div>
@@ -110,16 +110,15 @@ function PermissionsSettings() {
       )}
 
       {/* Permissions Table Container */}
-      <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-xl shadow-slate-100 dark:shadow-none overflow-hidden">
-        
+      <div className="rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-xl shadow-slate-100 dark:shadow-none overflow-hidden min-w-0">
         {/* Table Header Row */}
-        <div className="grid grid-cols-12 gap-4 px-6 py-4 bg-slate-50/80 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400 items-center">
-          <div className="col-span-5 md:col-span-4">
+        <div className="grid grid-cols-12 gap-1 sm:gap-3 px-2 sm:px-4 lg:px-6 py-4 bg-slate-50/80 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-slate-400 items-center">
+          <div className="col-span-4 sm:col-span-4 min-w-0">
             {getLocalizedText(t?.settingsPage?.permissions?.module)}
           </div>
-          <div className="col-span-7 md:col-span-8 grid grid-cols-5 gap-2 text-center">
+          <div className="col-span-8 sm:col-span-8 grid grid-cols-5 gap-0.5 sm:gap-2 text-center min-w-0">
             {actionKeys.map((key) => (
-              <span key={key} className="truncate">
+              <span key={key} className="truncate px-0.5">
                 {getLocalizedText(t?.settingsPage?.permissions?.[key])}
               </span>
             ))}
@@ -131,20 +130,20 @@ function PermissionsSettings() {
           {modules?.map((module) => (
             <div
               key={module.id}
-              className="grid grid-cols-12 gap-4 px-6 py-4 items-center hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors"
+              className="grid grid-cols-12 gap-1 sm:gap-3 px-2 sm:px-4 lg:px-6 py-3 sm:py-4 items-center hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors"
             >
               {/* Module Info */}
-              <div className="col-span-5 md:col-span-4 flex flex-col justify-center">
-                <span className="font-semibold text-slate-800 dark:text-slate-200 text-sm">
+              <div className="col-span-4 sm:col-span-4 flex flex-col justify-center min-w-0">
+                <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs sm:text-sm break-words">
                   {getLocalizedText(module.name)}
                 </span>
-                <span className="text-xs text-slate-400 font-mono mt-0.5">
+                <span className="text-[10px] sm:text-xs text-slate-400 font-mono mt-0.5 break-all">
                   {module.id}
                 </span>
               </div>
 
               {/* Action Checkboxes */}
-              <div className="col-span-7 md:col-span-8 grid grid-cols-5 gap-2 items-center">
+              <div className="col-span-8 sm:col-span-8 grid grid-cols-5 gap-0.5 sm:gap-2 items-center min-w-0">
                 {actionKeys.map((action) => {
                   const supported = module.permissions?.includes(action);
                   const checked = getPermissionValue(module.id, action);
@@ -172,7 +171,7 @@ function PermissionsSettings() {
                             !checked
                           )
                         }
-                        className={`group relative w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center transition-all duration-200 ${
+                        className={`group relative w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center transition-all duration-200 ${
                           checked
                             ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20 hover:bg-indigo-500"
                             : "bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-transparent"
@@ -208,12 +207,14 @@ function PermissionsSettings() {
       </div>
 
       {/* Footer */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-2 text-xs text-slate-400">
-        <span className="flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          {getLocalizedText(t?.settingsPage?.permissions?.changesSavedAutomatically)}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-2 text-xs text-slate-400 min-w-0">
+        <span className="flex items-center gap-1.5 min-w-0">
+          <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="break-words">
+            {getLocalizedText(t?.settingsPage?.permissions?.changesSavedAutomatically)}
+          </span>
         </span>
-        <div className="font-medium">
+        <div className="font-medium break-words">
           {getLocalizedText(t?.settingsPage?.permissions?.role)}:{" "}
           <span className="font-bold text-indigo-500">
             {getLocalizedText(selectedRoleData?.name)}

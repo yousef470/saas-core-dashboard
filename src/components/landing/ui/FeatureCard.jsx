@@ -1,35 +1,8 @@
 import { motion } from "framer-motion";
-import {
-  Check,
-  LayoutDashboard,
-  BarChart3,
-  Users,
-  CreditCard,
-  Package,
-  ShoppingCart,
-  Bell,
-  Shield,
-  Settings,
-  Calendar,
-  MessageCircle,
-  KanbanSquare,
-} from "lucide-react";
-import useTheme from "../../../hooks/useTheme";
+import { Check, LayoutDashboard } from "lucide-react";
 
-const icons = {
-  LayoutDashboard,
-  BarChart3,
-  Users,
-  CreditCard,
-  Package,
-  ShoppingCart,
-  Bell,
-  Shield,
-  Settings,
-  Calendar,
-  MessageCircle,
-  KanbanSquare,
-};
+import { featureIconMap } from "../../../data/featureIcons";
+import useTheme from "../../../hooks/useTheme";
 
 export default function FeatureCard({
   icon,
@@ -39,10 +12,9 @@ export default function FeatureCard({
   bullets,
   position = "center",
 }) {
-  // 🔴 تصحيح: استدعاء lang من useTheme مباشرة ليعيد الرندر عند التغيير
   const { lang } = useTheme();
 
-  const Icon = icons[icon] || LayoutDashboard;
+  const Icon = featureIconMap[icon] || LayoutDashboard;
 
   const displayTitle =
     typeof title === "object"
@@ -67,81 +39,99 @@ export default function FeatureCard({
   return (
     <motion.div
       whileHover={{
-        y: -8,
-        scale: 1.02,
+        y: -6,
       }}
       transition={{ duration: 0.25 }}
       dir={lang === "ar" ? "rtl" : "ltr"}
       className="
         group
+        h-full
         rounded-3xl
         border
         border-slate-200
         bg-white
-        p-8
+        p-5
         shadow-sm
         backdrop-blur-xl
         transition-all
         duration-300
         hover:border-indigo-500/40
-        hover:shadow-2xl
+        hover:shadow-xl
         hover:shadow-indigo-600/10
+        sm:p-6
+        lg:p-7
         dark:border-white/10
         dark:bg-white/5
       "
     >
+      {/* Icon */}
       <div
         className="
-          mb-8
+          mb-5
           flex
-          h-16
-          w-16
+          h-12
+          w-12
           items-center
           justify-center
-          rounded-2xl
+          rounded-xl
           bg-gradient-to-r
           from-indigo-600
           to-violet-600
           text-white
           shadow-lg
           shadow-indigo-600/30
+          sm:mb-6
+          sm:h-14
+          sm:w-14
+          sm:rounded-2xl
         "
       >
-        <Icon size={28} />
+        <Icon size={24} />
       </div>
 
+      {/* Title */}
       <h3
         className="
-          mb-4
-          text-2xl
+          mb-3
+          text-xl
           font-bold
+          leading-snug
           text-slate-900
+          sm:text-2xl
           dark:text-white
         "
       >
         {displayTitle}
       </h3>
 
+      {/* Description */}
       <p
         className="
-          mb-8
-          leading-7
+          mb-5
+          text-sm
+          leading-6
           text-slate-600
+          sm:mb-6
+          sm:text-base
+          sm:leading-7
           dark:text-slate-400
         "
       >
         {displayDescription}
       </p>
 
+      {/* Image */}
       {image && (
         <div
           className="
-            mb-8
+            mb-5
             overflow-hidden
-            rounded-2xl
+            rounded-xl
             border
             border-slate-200
             bg-slate-100
+            sm:mb-6
+            sm:rounded-2xl
             dark:border-white/10
             dark:bg-[#0b1224]
           "
@@ -149,13 +139,16 @@ export default function FeatureCard({
           <img
             src={image}
             alt={displayTitle}
+            loading="lazy"
             className="
-              h-44
+              h-32
               w-full
               object-cover
-              transition-all
+              transition-transform
               duration-500
-              group-hover:scale-110
+              sm:h-36
+              lg:h-40
+              lg:group-hover:scale-105
             "
             style={{
               objectPosition: position,
@@ -164,7 +157,8 @@ export default function FeatureCard({
         </div>
       )}
 
-      <div className="space-y-3">
+      {/* Feature List */}
+      <div className="space-y-2.5 sm:space-y-3">
         {displayBullets
           ?.filter(
             (item) =>
@@ -176,16 +170,17 @@ export default function FeatureCard({
               key={`${item}-${index}`}
               className="
                 flex
-                items-center
+                items-start
                 gap-2
                 text-sm
+                leading-5
                 text-slate-600
                 dark:text-slate-300
               "
             >
               <Check
                 size={16}
-                className="shrink-0 text-emerald-400"
+                className="mt-0.5 shrink-0 text-emerald-500 dark:text-emerald-400"
               />
 
               <span>{item}</span>

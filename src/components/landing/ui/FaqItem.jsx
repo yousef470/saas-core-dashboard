@@ -10,37 +10,49 @@ export default function FaqItem({
   const [open, setOpen] = useState(false);
 
   const localizedQuestion =
-    question?.[lang] ||
-    question?.en ||
-    question?.ar ||
-    "";
+    typeof question === "object"
+      ? question?.[lang] ||
+        question?.en ||
+        question?.ar ||
+        ""
+      : question || "";
 
   const localizedAnswer =
-    answer?.[lang] ||
-    answer?.en ||
-    answer?.ar ||
-    "";
+    typeof answer === "object"
+      ? answer?.[lang] ||
+        answer?.en ||
+        answer?.ar ||
+        ""
+      : answer || "";
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/5">
+    <div
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 transition-colors sm:rounded-2xl dark:border-white/10 dark:bg-white/5"
+    >
+      {/* Question */}
 
       <button
+        type="button"
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between px-6 py-5 text-left"
+        aria-expanded={open}
+        className="flex w-full min-w-0 items-center justify-between gap-3 px-4 py-4 text-start transition-colors hover:bg-slate-100 sm:gap-4 sm:px-6 sm:py-5 dark:hover:bg-white/5"
       >
-        <span className="font-semibold text-slate-900 dark:text-white">
+        <span className="min-w-0 break-words text-sm font-semibold leading-6 text-slate-900 sm:text-base sm:leading-7 dark:text-white">
           {localizedQuestion}
         </span>
 
         <ChevronDown
           size={20}
-          className={`text-slate-500 dark:text-slate-400 transition-transform ${
+          className={`shrink-0 text-slate-500 transition-transform duration-300 dark:text-slate-400 ${
             open ? "rotate-180" : ""
           }`}
         />
       </button>
 
-      <AnimatePresence>
+      {/* Answer */}
+
+      <AnimatePresence initial={false}>
         {open && (
           <motion.div
             initial={{
@@ -55,15 +67,18 @@ export default function FaqItem({
               height: 0,
               opacity: 0,
             }}
+            transition={{
+              duration: 0.25,
+              ease: "easeInOut",
+            }}
             className="overflow-hidden"
           >
-            <p className="px-6 pb-6 leading-7 text-slate-600 dark:text-slate-400">
+            <p className="px-4 pb-4 text-sm leading-7 text-slate-600 sm:px-6 sm:pb-6 sm:text-base dark:text-slate-400">
               {localizedAnswer}
             </p>
           </motion.div>
         )}
       </AnimatePresence>
-
     </div>
   );
 }

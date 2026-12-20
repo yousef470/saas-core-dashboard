@@ -19,7 +19,8 @@ export default function CustomerProjectModal({
       className="
         fixed inset-0 z-[100]
         flex items-center justify-center
-        p-4 sm:p-6
+        overflow-y-auto
+        p-3 sm:p-4 lg:p-6
         bg-slate-950/50
         dark:bg-black/65
         backdrop-blur-[2px]
@@ -32,8 +33,10 @@ export default function CustomerProjectModal({
     >
       <div
         className="
-          w-full max-w-2xl
-          max-h-[90vh]
+          my-auto
+          w-full max-w-2xl min-w-0
+          max-h-[calc(100dvh-1.5rem)]
+          sm:max-h-[90vh]
           overflow-y-auto
           overscroll-contain
           rounded-2xl sm:rounded-3xl
@@ -43,7 +46,6 @@ export default function CustomerProjectModal({
           dark:bg-slate-900
           shadow-[0_24px_80px_rgba(15,23,42,0.20)]
           dark:shadow-[0_24px_80px_rgba(0,0,0,0.45)]
-
           [scrollbar-width:none]
           [-ms-overflow-style:none]
           [&::-webkit-scrollbar]:hidden
@@ -54,8 +56,8 @@ export default function CustomerProjectModal({
           className="
             sticky top-0 z-10
             flex items-center justify-between
-            gap-4
-            px-5 sm:px-6
+            gap-3 sm:gap-4
+            px-4 sm:px-6
             py-4 sm:py-5
             border-b
             border-slate-200/80
@@ -72,7 +74,7 @@ export default function CustomerProjectModal({
                 font-semibold
                 text-slate-900
                 dark:text-white
-                truncate
+                break-words
               "
             >
               {editingProject
@@ -87,10 +89,10 @@ export default function CustomerProjectModal({
             <p
               className="
                 mt-1
-                text-sm
+                text-xs sm:text-sm
                 text-slate-500
                 dark:text-slate-400
-                truncate
+                break-words
               "
             >
               {customer.name}
@@ -127,12 +129,12 @@ export default function CustomerProjectModal({
         <form
           onSubmit={onSubmit}
           className="
-            p-5 sm:p-6
-            space-y-5
+            p-4 sm:p-5 lg:p-6
+            space-y-4 sm:space-y-5
           "
         >
           {/* Project Name */}
-          <div>
+          <div className="min-w-0">
             <label
               className="
                 block
@@ -162,14 +164,15 @@ export default function CustomerProjectModal({
                   : "e.g. Website Design"
               }
               className="
-                w-full h-11
-                px-4
+                w-full min-w-0 h-11
+                px-3 sm:px-4
                 rounded-xl
                 border
                 border-slate-200
                 dark:border-slate-700
                 bg-slate-50
                 dark:bg-slate-800/70
+                text-sm
                 text-slate-900
                 dark:text-white
                 placeholder:text-slate-400
@@ -186,7 +189,7 @@ export default function CustomerProjectModal({
           </div>
 
           {/* Description */}
-          <div>
+          <div className="min-w-0">
             <label
               className="
                 block
@@ -215,14 +218,15 @@ export default function CustomerProjectModal({
                   : "Short project description"
               }
               className="
-                w-full
-                px-4 py-3
+                w-full min-w-0
+                px-3 sm:px-4 py-3
                 rounded-xl
                 border
                 border-slate-200
                 dark:border-slate-700
                 bg-slate-50
                 dark:bg-slate-800/70
+                text-sm
                 text-slate-900
                 dark:text-white
                 placeholder:text-slate-400
@@ -240,9 +244,9 @@ export default function CustomerProjectModal({
           </div>
 
           {/* Status + Progress */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
             {/* Status */}
-            <div>
+            <div className="min-w-0">
               <label
                 className="
                   block
@@ -265,14 +269,15 @@ export default function CustomerProjectModal({
                   })
                 }
                 className="
-                  w-full h-11
-                  px-4
+                  w-full min-w-0 h-11
+                  px-3 sm:px-4
                   rounded-xl
                   border
                   border-slate-200
                   dark:border-slate-700
                   bg-slate-50
                   dark:bg-slate-800/70
+                  text-sm
                   text-slate-900
                   dark:text-white
                   outline-none
@@ -303,7 +308,7 @@ export default function CustomerProjectModal({
             </div>
 
             {/* Progress */}
-            <div>
+            <div className="min-w-0">
               <label
                 className="
                   block
@@ -331,8 +336,8 @@ export default function CustomerProjectModal({
                   }
                   placeholder="0"
                   className={`
-                    w-full h-11
-                    px-4
+                    w-full min-w-0 h-11
+                    px-3 sm:px-4
                     ${isArabic ? "pl-12" : "pr-12"}
                     rounded-xl
                     border
@@ -340,6 +345,7 @@ export default function CustomerProjectModal({
                     dark:border-slate-700
                     bg-slate-50
                     dark:bg-slate-800/70
+                    text-sm
                     text-slate-900
                     dark:text-white
                     placeholder:text-slate-400
@@ -372,9 +378,9 @@ export default function CustomerProjectModal({
           </div>
 
           {/* Dates */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
             {/* Start Date */}
-            <div>
+            <div className="min-w-0">
               <label
                 className="
                   block
@@ -398,14 +404,15 @@ export default function CustomerProjectModal({
                   })
                 }
                 className="
-                  w-full h-11
-                  px-4
+                  w-full min-w-0 h-11
+                  px-2 sm:px-4
                   rounded-xl
                   border
                   border-slate-200
                   dark:border-slate-700
                   bg-slate-50
                   dark:bg-slate-800/70
+                  text-sm
                   text-slate-900
                   dark:text-white
                   outline-none
@@ -420,7 +427,7 @@ export default function CustomerProjectModal({
             </div>
 
             {/* End Date */}
-            <div>
+            <div className="min-w-0">
               <label
                 className="
                   block
@@ -444,14 +451,15 @@ export default function CustomerProjectModal({
                   })
                 }
                 className="
-                  w-full h-11
-                  px-4
+                  w-full min-w-0 h-11
+                  px-2 sm:px-4
                   rounded-xl
                   border
                   border-slate-200
                   dark:border-slate-700
                   bg-slate-50
                   dark:bg-slate-800/70
+                  text-sm
                   text-slate-900
                   dark:text-white
                   outline-none
@@ -467,7 +475,7 @@ export default function CustomerProjectModal({
           </div>
 
           {/* Notes */}
-          <div>
+          <div className="min-w-0">
             <label
               className="
                 block
@@ -496,14 +504,15 @@ export default function CustomerProjectModal({
                   : "Additional notes"
               }
               className="
-                w-full
-                px-4 py-3
+                w-full min-w-0
+                px-3 sm:px-4 py-3
                 rounded-xl
                 border
                 border-slate-200
                 dark:border-slate-700
                 bg-slate-50
                 dark:bg-slate-800/70
+                text-sm
                 text-slate-900
                 dark:text-white
                 placeholder:text-slate-400
@@ -525,7 +534,7 @@ export default function CustomerProjectModal({
             className="
               flex
               flex-col-reverse
-              sm:flex-row
+              min-[420px]:flex-row
               justify-end
               gap-3
               pt-2
@@ -535,7 +544,8 @@ export default function CustomerProjectModal({
               type="button"
               onClick={onClose}
               className="
-                h-10
+                w-full min-[420px]:w-auto
+                h-11
                 px-5
                 rounded-xl
                 border
@@ -563,11 +573,12 @@ export default function CustomerProjectModal({
             <button
               type="submit"
               className="
+                w-full min-[420px]:w-auto
                 inline-flex
                 items-center
                 justify-center
                 gap-2
-                h-10
+                h-11
                 px-5
                 rounded-xl
                 bg-indigo-600
@@ -600,4 +611,3 @@ export default function CustomerProjectModal({
     </div>
   );
 }
-

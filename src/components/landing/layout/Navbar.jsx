@@ -1,6 +1,9 @@
 import { useState } from "react";
+
 import { Menu, X, Languages, Sun, Moon } from "lucide-react";
+
 import { Link, useNavigate } from "react-router-dom";
+
 import useAuth from "../../../hooks/useAuth";
 import useNavbar from "../../../hooks/useNavbar";
 import useTheme from "../../../hooks/useTheme";
@@ -20,14 +23,8 @@ export default function Navbar() {
     return null;
   }
 
-  /*
-   * ---------------------------------------------------------
-   * LOGOUT
-   * ---------------------------------------------------------
-   *
-   * Prevent the navbar from briefly switching to
-   * Login / Register while logout state is updating.
-   */
+  const language = lang === "ar" ? "ar" : "en";
+
   const handleLogout = () => {
     if (isLoggingOut) {
       return;
@@ -44,86 +41,128 @@ export default function Navbar() {
     setOpen(false);
   };
 
-  const visibleLinks = navbar.links?.filter((link) => link.enabled) || [];
+  const visibleLinks =
+    navbar.links?.filter((link) => link.enabled) || [];
+
+  // Default English labels for built-in translation keys.
+  const defaultLinkLabels = {
+    features: "Features",
+    pricing: "Pricing",
+    faq: "FAQ",
+    liveDemo: "Live Demo",
+    buyNow: "Buy Now",
+    showcase: "Showcase",
+  };
 
   const getLinkLabel = (link) => {
     const key = link.translationKey || link.id;
+    const defaultLabel = defaultLinkLabels[key];
 
+    // If the label was customized, show the custom value.
+    if (
+      link.label &&
+      defaultLabel &&
+      link.label.trim() !== defaultLabel
+    ) {
+      return link.label;
+    }
+
+    // Otherwise, use the translation for the selected language.
     const translated = t?.landing?.navbar?.[key];
 
-    return translated || link.label;
+    return translated || link.label || "";
   };
 
-  const loginText = t?.landing?.navbar?.login || navbar.loginText;
+  const loginText =
+    t?.landing?.navbar?.login || navbar.loginText;
 
-  const registerText = t?.landing?.navbar?.register || navbar.registerText;
+  const registerText =
+    t?.landing?.navbar?.register || navbar.registerText;
 
-  const dashboardText = t?.landing?.navbar?.dashboard || navbar.dashboardText;
+  const dashboardText =
+    t?.landing?.navbar?.dashboard || navbar.dashboardText;
 
-  const logoutText = t?.landing?.navbar?.logout || navbar.logoutText;
+  const logoutText =
+    t?.landing?.navbar?.logout || navbar.logoutText;
 
-  const companyText = t?.landing?.navbar?.company || navbar.company;
+  const companyText =
+    t?.landing?.navbar?.company || navbar.company;
 
   const dashboardPath =
     user?.accountType === "customer" ? "/portal" : "/dashboard";
 
   return (
     <header
+      dir={language === "ar" ? "rtl" : "ltr"}
       className="
         fixed
         top-0
         left-0
         right-0
         z-50
-        backdrop-blur-xl
-        bg-white/80
-        dark:bg-[#060a13]/70
         border-b
         border-slate-200
-        dark:border-white/5
+        bg-white/80
         text-slate-900
-        dark:text-white
+        backdrop-blur-xl
         transition-colors
+        dark:border-white/5
+        dark:bg-[#060a13]/70
+        dark:text-white
       "
     >
       <div
         className="
-          max-w-7xl
           mx-auto
-          h-20
-          px-6
           flex
+          h-16
+          max-w-7xl
           items-center
           justify-between
+          gap-3
+          px-4
+          sm:h-20
+          sm:px-6
         "
       >
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-3">
+        <Link
+          to="/"
+          onClick={() => setOpen(false)}
+          className="flex min-w-0 items-center gap-2 sm:gap-3"
+        >
           <div
             className="
-              w-11
-              h-11
-              rounded-xl
+              flex
+              h-9
+              w-9
+              shrink-0
+              items-center
+              justify-center
+              rounded-lg
               bg-gradient-to-r
               from-indigo-600
               to-violet-600
-              flex
-              items-center
-              justify-center
+              text-lg
               font-black
-              text-xl
               text-white
+              sm:h-11
+              sm:w-11
+              sm:rounded-xl
+              sm:text-xl
             "
           >
             {navbar.logoText}
           </div>
 
-          <div>
+          <div className="min-w-0">
             <h1
               className="
+                truncate
+                text-base
                 font-bold
-                text-xl
                 text-slate-900
+                sm:text-xl
                 dark:text-white
               "
             >
@@ -132,8 +171,10 @@ export default function Navbar() {
 
             <p
               className="
-                text-xs
+                truncate
+                text-[10px]
                 text-slate-500
+                sm:text-xs
                 dark:text-slate-400
               "
             >
@@ -146,12 +187,13 @@ export default function Navbar() {
         <nav
           className="
             hidden
-            lg:flex
             items-center
-            gap-8
+            gap-5
             text-sm
             font-medium
             text-slate-600
+            lg:flex
+            xl:gap-8
             dark:text-slate-300
           "
         >
@@ -160,9 +202,10 @@ export default function Navbar() {
               key={link.id}
               href={link.href}
               className="
+                whitespace-nowrap
+                transition
                 hover:text-indigo-600
                 dark:hover:text-indigo-400
-                transition
               "
             >
               {getLinkLabel(link)}
@@ -171,20 +214,20 @@ export default function Navbar() {
         </nav>
 
         {/* Desktop Actions */}
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden items-center gap-2 xl:gap-3 lg:flex">
           {/* System Controls */}
           <div
             className="
               flex
               items-center
-              gap-1.5
-              p-1
-              bg-slate-100
-              dark:bg-white/5
+              gap-1
               rounded-xl
               border
               border-slate-200/60
+              bg-slate-100
+              p-1
               dark:border-white/10
+              dark:bg-white/5
             "
           >
             {/* Theme Toggle */}
@@ -192,18 +235,22 @@ export default function Navbar() {
               type="button"
               onClick={toggleDarkMode}
               className="
-                p-2.5
                 rounded-lg
+                p-2.5
                 text-slate-600
-                dark:text-slate-300
-                hover:text-slate-900
-                dark:hover:text-white
-                hover:bg-white
-                dark:hover:bg-white/10
-                transition
                 shadow-sm
+                transition
+                hover:bg-white
+                hover:text-slate-900
+                dark:text-slate-300
+                dark:hover:bg-white/10
+                dark:hover:text-white
               "
-              title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+              title={
+                darkMode
+                  ? "Switch to light mode"
+                  : "Switch to dark mode"
+              }
             >
               {darkMode ? <Sun size={18} /> : <Moon size={18} />}
             </button>
@@ -216,26 +263,27 @@ export default function Navbar() {
                 flex
                 items-center
                 gap-1.5
+                rounded-lg
                 px-3
                 py-2
-                rounded-lg
                 text-xs
                 font-semibold
                 text-slate-600
-                dark:text-slate-300
-                hover:text-slate-900
-                dark:hover:text-white
-                hover:bg-white
-                dark:hover:bg-white/10
-                transition
                 shadow-sm
+                transition
+                hover:bg-white
+                hover:text-slate-900
+                dark:text-slate-300
+                dark:hover:bg-white/10
+                dark:hover:text-white
               "
               title={
-                lang === "ar" ? "Switch to English" : "التبديل إلى العربية"
+                lang === "ar"
+                  ? "Switch to English"
+                  : "التبديل إلى العربية"
               }
             >
               <Languages size={16} />
-
               <span>{lang === "ar" ? "EN" : "AR"}</span>
             </button>
           </div>
@@ -243,12 +291,12 @@ export default function Navbar() {
           {/* Divider */}
           <div
             className="
+              mx-1
+              my-auto
               h-6
-              w-[1px]
+              w-px
               bg-slate-200
               dark:bg-white/10
-              my-auto
-              mx-1
             "
           />
 
@@ -256,20 +304,23 @@ export default function Navbar() {
           {isLoggingOut ? (
             <div
               className="
-                px-4
-                py-2.5
+                whitespace-nowrap
                 rounded-xl
                 border
                 border-slate-200
-                dark:border-white/10
-                text-slate-400
-                dark:text-slate-500
+                px-4
+                py-2.5
                 text-sm
                 font-medium
+                text-slate-400
                 animate-pulse
+                dark:border-white/10
+                dark:text-slate-500
               "
             >
-              {lang === "ar" ? "جارٍ تسجيل الخروج..." : "Logging out..."}
+              {lang === "ar"
+                ? "جارٍ تسجيل الخروج..."
+                : "Logging out..."}
             </div>
           ) : !isAuthenticated ? (
             <>
@@ -277,20 +328,21 @@ export default function Navbar() {
                 <Link
                   to="/login"
                   className="
-                    px-4
-                    py-2.5
+                    whitespace-nowrap
                     rounded-xl
                     border
                     border-slate-200
-                    dark:border-white/10
-                    text-slate-700
-                    dark:text-slate-200
-                    hover:border-indigo-500
-                    hover:text-indigo-600
-                    dark:hover:text-white
-                    transition
+                    px-4
+                    py-2.5
                     text-sm
                     font-medium
+                    text-slate-700
+                    transition
+                    hover:border-indigo-500
+                    hover:text-indigo-600
+                    dark:border-white/10
+                    dark:text-slate-200
+                    dark:hover:text-white
                   "
                 >
                   {loginText}
@@ -301,17 +353,18 @@ export default function Navbar() {
                 <Link
                   to="/register"
                   className="
-                    px-5
-                    py-2.5
+                    whitespace-nowrap
                     rounded-xl
                     bg-indigo-600
-                    hover:bg-indigo-500
-                    text-white
-                    transition
-                    font-semibold
+                    px-5
+                    py-2.5
                     text-sm
+                    font-semibold
+                    text-white
                     shadow-md
                     shadow-indigo-600/20
+                    transition
+                    hover:bg-indigo-500
                   "
                 >
                   {registerText}
@@ -323,17 +376,18 @@ export default function Navbar() {
               <Link
                 to={dashboardPath}
                 className="
-                  px-5
-                  py-2.5
+                  whitespace-nowrap
                   rounded-xl
                   bg-indigo-600
-                  hover:bg-indigo-500
-                  text-white
-                  transition
-                  font-semibold
+                  px-5
+                  py-2.5
                   text-sm
+                  font-semibold
+                  text-white
                   shadow-md
                   shadow-indigo-600/20
+                  transition
+                  hover:bg-indigo-500
                 "
               >
                 {dashboardText}
@@ -343,16 +397,17 @@ export default function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 className="
-                  px-4
-                  py-2.5
+                  whitespace-nowrap
                   rounded-xl
                   border
                   border-red-500/20
-                  text-red-500
-                  hover:bg-red-500/10
-                  transition
+                  px-4
+                  py-2.5
                   text-sm
                   font-medium
+                  text-red-500
+                  transition
+                  hover:bg-red-500/10
                 "
               >
                 {logoutText}
@@ -364,19 +419,22 @@ export default function Navbar() {
         {/* Mobile Toggle */}
         <button
           type="button"
-          className="
-            lg:hidden
-            p-2
-            rounded-xl
-            text-slate-700
-            dark:text-slate-200
-            hover:bg-slate-100
-            dark:hover:bg-white/5
-            transition
-          "
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
           onClick={() => setOpen(!open)}
+          className="
+            shrink-0
+            rounded-xl
+            p-2
+            text-slate-700
+            transition
+            hover:bg-slate-100
+            lg:hidden
+            dark:text-slate-200
+            dark:hover:bg-white/5
+          "
         >
-          {open ? <X size={24} /> : <Menu size={24} />}
+          {open ? <X size={23} /> : <Menu size={23} />}
         </button>
       </div>
 
@@ -384,26 +442,28 @@ export default function Navbar() {
       {open && (
         <div
           className="
-            lg:hidden
+            max-h-[calc(100dvh-4rem)]
+            overflow-y-auto
             border-t
             border-slate-200
-            dark:border-white/5
             bg-white
-            dark:bg-[#060a13]
             text-slate-900
+            lg:hidden
+            dark:border-white/5
+            dark:bg-[#060a13]
             dark:text-white
           "
         >
-          <div className="flex flex-col p-6 gap-4">
+          <div className="flex flex-col gap-4 p-4 sm:gap-5 sm:p-6">
             {/* Navigation Links */}
             <nav
               className="
                 flex
                 flex-col
                 gap-3
-                pb-4
                 border-b
                 border-slate-100
+                pb-4
                 dark:border-white/5
               "
             >
@@ -413,13 +473,15 @@ export default function Navbar() {
                   href={link.href}
                   onClick={() => setOpen(false)}
                   className="
-                    text-slate-600
-                    dark:text-slate-300
-                    hover:text-indigo-600
-                    dark:hover:text-indigo-400
-                    transition
-                    font-medium
+                    break-words
                     py-1
+                    text-sm
+                    font-medium
+                    text-slate-600
+                    transition
+                    hover:text-indigo-600
+                    dark:text-slate-300
+                    dark:hover:text-indigo-400
                   "
                 >
                   {getLinkLabel(link)}
@@ -428,7 +490,7 @@ export default function Navbar() {
             </nav>
 
             {/* System Settings */}
-            <div className="grid grid-cols-2 gap-3 pt-1">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => {
@@ -436,25 +498,29 @@ export default function Navbar() {
                   setOpen(false);
                 }}
                 className="
-                  py-2.5
-                  px-3
-                  rounded-xl
-                  border
-                  border-slate-200
-                  dark:border-white/10
                   flex
+                  min-w-0
                   items-center
                   justify-center
                   gap-2
+                  rounded-xl
+                  border
+                  border-slate-200
+                  px-2
+                  py-3
                   text-xs
                   font-medium
-                  hover:border-indigo-500
                   transition
+                  hover:border-indigo-500
+                  sm:px-3
+                  dark:border-white/10
                 "
               >
                 {darkMode ? <Sun size={16} /> : <Moon size={16} />}
 
-                <span>{darkMode ? "Light Mode" : "Dark Mode"}</span>
+                <span>
+                  {darkMode ? "Light Mode" : "Dark Mode"}
+                </span>
               </button>
 
               <button
@@ -464,50 +530,56 @@ export default function Navbar() {
                   setOpen(false);
                 }}
                 className="
-                  py-2.5
-                  px-3
-                  rounded-xl
-                  border
-                  border-slate-200
-                  dark:border-white/10
-                  text-slate-700
-                  dark:text-slate-200
                   flex
+                  min-w-0
                   items-center
                   justify-center
                   gap-2
+                  rounded-xl
+                  border
+                  border-slate-200
+                  px-2
+                  py-3
                   text-xs
                   font-medium
-                  hover:border-indigo-500
+                  text-slate-700
                   transition
+                  hover:border-indigo-500
+                  sm:px-3
+                  dark:border-white/10
+                  dark:text-slate-200
                 "
               >
                 <Languages size={16} />
 
-                <span>{lang === "ar" ? "English" : "العربية"}</span>
+                <span>
+                  {lang === "ar" ? "English" : "العربية"}
+                </span>
               </button>
             </div>
 
             {/* Primary Action Buttons */}
-            <div className="flex flex-col gap-2.5 pt-2">
+            <div className="flex flex-col gap-2.5 pt-1">
               {isLoggingOut ? (
                 <div
                   className="
                     w-full
-                    py-3
                     rounded-xl
                     border
                     border-slate-200
-                    dark:border-white/10
-                    text-slate-400
-                    dark:text-slate-500
+                    py-3
                     text-center
                     text-sm
                     font-medium
+                    text-slate-400
                     animate-pulse
+                    dark:border-white/10
+                    dark:text-slate-500
                   "
                 >
-                  {lang === "ar" ? "جارٍ تسجيل الخروج..." : "Logging out..."}
+                  {lang === "ar"
+                    ? "جارٍ تسجيل الخروج..."
+                    : "Logging out..."}
                 </div>
               ) : !isAuthenticated ? (
                 <>
@@ -517,13 +589,13 @@ export default function Navbar() {
                       onClick={() => setOpen(false)}
                       className="
                         w-full
-                        py-3
                         rounded-xl
                         bg-indigo-600
-                        text-white
+                        py-3
                         text-center
-                        font-semibold
                         text-sm
+                        font-semibold
+                        text-white
                         shadow-md
                         shadow-indigo-600/20
                       "
@@ -538,16 +610,16 @@ export default function Navbar() {
                       onClick={() => setOpen(false)}
                       className="
                         w-full
-                        py-3
                         rounded-xl
                         border
                         border-slate-200
-                        dark:border-white/10
-                        text-slate-700
-                        dark:text-slate-200
+                        py-3
                         text-center
                         text-sm
                         font-medium
+                        text-slate-700
+                        dark:border-white/10
+                        dark:text-slate-200
                       "
                     >
                       {loginText}
@@ -561,13 +633,13 @@ export default function Navbar() {
                     onClick={() => setOpen(false)}
                     className="
                       w-full
-                      py-3
                       rounded-xl
                       bg-indigo-600
-                      text-white
+                      py-3
                       text-center
-                      font-semibold
                       text-sm
+                      font-semibold
+                      text-white
                       shadow-md
                       shadow-indigo-600/20
                     "
@@ -580,14 +652,14 @@ export default function Navbar() {
                     onClick={handleLogout}
                     className="
                       w-full
-                      py-3
                       rounded-xl
                       border
                       border-red-500/30
-                      text-red-500
-                      dark:text-red-400
+                      py-3
                       text-sm
                       font-medium
+                      text-red-500
+                      dark:text-red-400
                     "
                   >
                     {logoutText}

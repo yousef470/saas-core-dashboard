@@ -19,6 +19,7 @@ export default function CustomerProjects({
     <div
       className="
         w-full
+        min-w-0
         rounded-2xl sm:rounded-3xl
         border
         border-slate-200/80
@@ -33,8 +34,7 @@ export default function CustomerProjects({
       {/* Header */}
       <div
         className="
-          px-5 sm:px-6
-          py-5
+          p-4 sm:p-6
           border-b
           border-slate-200/80
           dark:border-slate-800
@@ -57,6 +57,7 @@ export default function CustomerProjects({
                 font-semibold
                 text-slate-900
                 dark:text-white
+                break-words
               "
             >
               {isArabic
@@ -68,8 +69,10 @@ export default function CustomerProjects({
               className="
                 mt-1
                 text-sm
+                leading-6
                 text-slate-500
                 dark:text-slate-400
+                break-words
               "
             >
               {isArabic
@@ -88,6 +91,8 @@ export default function CustomerProjects({
               items-center
               justify-center
               gap-2
+              w-full
+              sm:w-auto
               min-h-10
               px-4
               rounded-xl
@@ -104,6 +109,7 @@ export default function CustomerProjects({
               disabled:hover:bg-indigo-600
               transition-all
               duration-200
+              shrink-0
             "
           >
             <Plus size={17} />
@@ -123,9 +129,9 @@ export default function CustomerProjects({
             flex-col
             items-center
             justify-center
-            min-h-[280px]
-            px-6
-            py-10
+            min-h-[240px] sm:min-h-[280px]
+            px-4 sm:px-6
+            py-8 sm:py-10
             text-center
           "
         >
@@ -141,6 +147,7 @@ export default function CustomerProjects({
               flex
               items-center
               justify-center
+              shrink-0
             "
           >
             <Briefcase size={24} />
@@ -167,6 +174,7 @@ export default function CustomerProjects({
               leading-6
               text-slate-500
               dark:text-slate-400
+              break-words
             "
           >
             {isArabic
@@ -195,7 +203,8 @@ export default function CustomerProjects({
               <div
                 key={project.id}
                 className="
-                  p-5 sm:p-6
+                  p-4 sm:p-6
+                  min-w-0
                   transition-colors
                   hover:bg-slate-50/70
                   dark:hover:bg-slate-800/30
@@ -208,15 +217,17 @@ export default function CustomerProjects({
                     lg:flex-row
                     lg:items-start
                     lg:justify-between
-                    gap-5
+                    gap-4 sm:gap-5
+                    min-w-0
                   "
                 >
                   {/* Project Content */}
                   <div className="min-w-0 flex-1">
                     {/* Title + Status */}
-                    <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2.5 min-w-0">
                       <h3
                         className="
+                          min-w-0
                           font-semibold
                           text-slate-900
                           dark:text-white
@@ -236,6 +247,7 @@ export default function CustomerProjects({
                           text-xs
                           font-medium
                           border
+                          shrink-0
 
                           ${
                             project.status === "active"
@@ -281,6 +293,8 @@ export default function CustomerProjects({
                           leading-6
                           text-slate-500
                           dark:text-slate-400
+                          whitespace-pre-wrap
+                          break-words
                         "
                       >
                         {project.description}
@@ -288,8 +302,8 @@ export default function CustomerProjects({
                     )}
 
                     {/* Progress */}
-                    <div className="mt-5">
-                      <div className="flex items-center justify-between gap-4">
+                    <div className="mt-5 min-w-0">
+                      <div className="flex items-center justify-between gap-3">
                         <span
                           className="
                             text-xs
@@ -309,6 +323,7 @@ export default function CustomerProjects({
                             font-semibold
                             text-slate-700
                             dark:text-slate-300
+                            shrink-0
                           "
                         >
                           {progress}%
@@ -346,11 +361,11 @@ export default function CustomerProjects({
                         mt-5
                         flex
                         flex-wrap
-                        gap-x-8
+                        gap-x-6 sm:gap-x-8
                         gap-y-4
                       "
                     >
-                      <div>
+                      <div className="min-w-0">
                         <span
                           className="
                             text-xs
@@ -371,13 +386,14 @@ export default function CustomerProjects({
                             font-medium
                             text-slate-700
                             dark:text-slate-300
+                            break-words
                           "
                         >
                           {project.startDate || "-"}
                         </p>
                       </div>
 
-                      <div>
+                      <div className="min-w-0">
                         <span
                           className="
                             text-xs
@@ -398,6 +414,7 @@ export default function CustomerProjects({
                             font-medium
                             text-slate-700
                             dark:text-slate-300
+                            break-words
                           "
                         >
                           {project.endDate || "-"}
@@ -410,14 +427,15 @@ export default function CustomerProjects({
                       <div
                         className="
                           mt-5
+                          min-w-0
                           rounded-2xl
                           border
                           border-slate-200/70
                           dark:border-slate-700/60
                           bg-slate-50
                           dark:bg-slate-800/40
-                          px-4
-                          py-3.5
+                          px-3 sm:px-4
+                          py-3 sm:py-3.5
                         "
                       >
                         <p
@@ -440,6 +458,8 @@ export default function CustomerProjects({
                             leading-6
                             text-slate-600
                             dark:text-slate-300
+                            whitespace-pre-wrap
+                            break-words
                           "
                         >
                           {project.notes}
@@ -455,6 +475,7 @@ export default function CustomerProjects({
                       items-center
                       gap-2
                       shrink-0
+                      self-start
                       ${
                         isArabic
                           ? "lg:flex-row-reverse"
@@ -517,6 +538,7 @@ export default function CustomerProjects({
                         dark:hover:bg-red-500/10
                         transition-all
                         duration-200
+                        shrink-0
                       "
                       title={
                         isArabic

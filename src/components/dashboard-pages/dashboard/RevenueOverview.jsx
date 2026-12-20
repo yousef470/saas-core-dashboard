@@ -11,13 +11,13 @@ import {
 function RevenueOverview({ t, revenueData }) {
   return (
     <div
-      className="p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-white/10 backdrop-blur-xl xl:col-span-2 min-h-[350px]"
+      className="w-full min-w-0 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-white/10 backdrop-blur-xl xl:col-span-2 min-h-[320px] sm:min-h-[350px]"
       style={{
         background: "var(--bg-card)",
         borderColor: "var(--border)",
       }}
     >
-      <div className="mb-6">
+      <div className="mb-5 sm:mb-6">
         <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
           {t.dashboardPage.revenueOverview}
         </h2>
@@ -30,16 +30,16 @@ function RevenueOverview({ t, revenueData }) {
         </p>
       </div>
 
-      <div
-        style={{
-          width: "100%",
-          height: "300px",
-        }}
-      >
-        <ResponsiveContainer width="100%" height={300}>
+      <div className="w-full min-w-0 h-[260px] sm:h-[300px]">
+        <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={revenueData}
-            margin={{ left: -20, right: 10 }}
+            margin={{
+              top: 5,
+              right: 5,
+              left: -20,
+              bottom: 0,
+            }}
           >
             <defs>
               <linearGradient
@@ -74,14 +74,16 @@ function RevenueOverview({ t, revenueData }) {
               stroke="#94a3b8"
               axisLine={false}
               tickLine={false}
-              className="text-xs"
+              tick={{ fontSize: 11 }}
+              minTickGap={12}
             />
 
             <YAxis
               stroke="#94a3b8"
               axisLine={false}
               tickLine={false}
-              className="text-xs"
+              tick={{ fontSize: 11 }}
+              width={45}
             />
 
             <Tooltip

@@ -14,7 +14,7 @@ function BillingOverview({
   return (
     <motion.div
       variants={itemVariants}
-      className="grid gap-6 lg:grid-cols-2"
+      className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 min-w-0"
     >
       <BillingEcosystemCard
         t={t}

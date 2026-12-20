@@ -13,8 +13,8 @@ export default function AddCustomerModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl w-full max-w-sm border border-slate-200 dark:border-slate-800 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-sm">
+      <div className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-2xl w-full max-w-sm max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain border border-slate-200 dark:border-slate-800 shadow-2xl">
         <h2 className="text-lg font-bold mb-4">
           {t.crm.addCustomer}
         </h2>
@@ -24,7 +24,7 @@ export default function AddCustomerModal({
             required
             value={formData.name}
             placeholder={t.crmPage.name}
-            className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent"
+            className="w-full min-w-0 p-3 text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent"
             onChange={(e) =>
               setFormData({
                 ...formData,
@@ -38,7 +38,7 @@ export default function AddCustomerModal({
             value={formData.email}
             type="email"
             placeholder={t.crmPage.email}
-            className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent"
+            className="w-full min-w-0 p-3 text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent"
             onChange={(e) =>
               setFormData({
                 ...formData,
@@ -48,26 +48,24 @@ export default function AddCustomerModal({
           />
 
           <input
-  required
-  type="password"
-  minLength={6}
-  value={formData.password}
-  placeholder={
-    t.crmPage.password || "Password"
-  }
-  className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
-  onChange={(e) =>
-    setFormData({
-      ...formData,
-      password: e.target.value,
-    })
-  }
-/>
+            required
+            type="password"
+            minLength={6}
+            value={formData.password}
+            placeholder={t.crmPage.password || "Password"}
+            className="w-full min-w-0 p-3 text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+            onChange={(e) =>
+              setFormData({
+                ...formData,
+                password: e.target.value,
+              })
+            }
+          />
 
           <input
             placeholder={t.crmPage.phone}
             value={formData.phone}
-            className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+            className="w-full min-w-0 p-3 text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
             onChange={(e) =>
               setFormData({
                 ...formData,
@@ -79,7 +77,7 @@ export default function AddCustomerModal({
           <input
             placeholder={t.crmPage.company}
             value={formData.company}
-            className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+            className="w-full min-w-0 p-3 text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
             onChange={(e) =>
               setFormData({
                 ...formData,
@@ -90,7 +88,7 @@ export default function AddCustomerModal({
 
           <select
             value={formData.plan}
-            className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+            className="w-full min-w-0 p-3 text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
             onChange={(e) =>
               setFormData({
                 ...formData,
@@ -118,7 +116,7 @@ export default function AddCustomerModal({
                 paymentMethod: e.target.value,
               })
             }
-            className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"
+            className="w-full min-w-0 p-3 text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"
           >
             <option value="Visa">Visa</option>
             <option value="MasterCard">MasterCard</option>
@@ -127,7 +125,7 @@ export default function AddCustomerModal({
           </select>
 
           <select
-            className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+            className="w-full min-w-0 p-3 text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
             value={formData.status}
             onChange={(e) =>
               setFormData({
@@ -141,18 +139,18 @@ export default function AddCustomerModal({
             <option value="canceled">{t.crmPage.canceled}</option>
           </select>
 
-          <div className="flex gap-2 pt-4">
+          <div className="flex flex-col-reverse min-[360px]:flex-row gap-2 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl border"
+              className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm sm:text-base"
             >
               {t.cancel}
             </button>
 
             <button
               type="submit"
-              className="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white"
+              className="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm sm:text-base"
             >
               {t.save}
             </button>

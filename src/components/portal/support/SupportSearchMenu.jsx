@@ -14,6 +14,16 @@ function getSearchSnippet(message, isArabic) {
     return message.text.trim();
   }
 
+  if (message.attachments?.length) {
+    const attachmentNames = message.attachments
+      .map((item) => item?.name)
+      .filter(Boolean);
+
+    if (attachmentNames.length) {
+      return attachmentNames.join(", ");
+    }
+  }
+
   if (message.attachment?.name) {
     return message.attachment.name;
   }
@@ -50,11 +60,12 @@ function SupportSearchMenu({
       ref={searchMenuRef}
       className="
         absolute
-        end-4
+        inset-x-3
         top-full
         z-50
         mt-2
-        w-[min(420px,calc(100vw-32px))]
+        w-auto
+        max-w-[420px]
         overflow-hidden
         rounded-2xl
         border
@@ -64,24 +75,14 @@ function SupportSearchMenu({
         shadow-2xl
         dark:border-slate-700
         dark:bg-slate-900
+        sm:inset-x-auto
         sm:end-6
+        sm:w-[min(420px,calc(100vw-48px))]
         lg:end-8
       "
     >
-      <div
-        className="
-          flex
-          items-center
-          gap-2
-        "
-      >
-        <div
-          className="
-            relative
-            min-w-0
-            flex-1
-          "
-        >
+      <div className="flex min-w-0 items-center gap-2">
+        <div className="relative min-w-0 flex-1">
           <Search
             size={15}
             className="
@@ -107,6 +108,7 @@ function SupportSearchMenu({
             className="
               h-10
               w-full
+              min-w-0
               rounded-xl
               border
               border-slate-200
@@ -132,8 +134,8 @@ function SupportSearchMenu({
           onClick={onClose}
           className="
             flex
-            h-9
-            w-9
+            h-10
+            w-10
             shrink-0
             items-center
             justify-center
@@ -155,17 +157,11 @@ function SupportSearchMenu({
         </button>
       </div>
 
-      <div
-        className="
-          mt-2
-          flex
-          items-center
-          justify-between
-          gap-2
-        "
-      >
+      <div className="mt-2 flex items-center justify-between gap-2">
         <span
           className="
+            min-w-0
+            truncate
             text-[11px]
             text-slate-500
             dark:text-slate-400
@@ -180,18 +176,10 @@ function SupportSearchMenu({
               : "No results"}
         </span>
 
-        <div
-          className="
-            flex
-            items-center
-            gap-1
-          "
-        >
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
-            onClick={() =>
-              onNavigateSearchResult(-1)
-            }
+            onClick={() => onNavigateSearchResult(-1)}
             disabled={!searchResultCount}
             className="
               flex
@@ -219,9 +207,7 @@ function SupportSearchMenu({
 
           <button
             type="button"
-            onClick={() =>
-              onNavigateSearchResult(1)
-            }
+            onClick={() => onNavigateSearchResult(1)}
             disabled={!searchResultCount}
             className="
               flex
@@ -253,109 +239,94 @@ function SupportSearchMenu({
         <div
           className="
             mt-2
-            max-h-64
+            max-h-[min(16rem,35vh)]
             space-y-1
+            overflow-x-hidden
             overflow-y-auto
+            overscroll-contain
             custom-scrollbar
           "
         >
-          {searchMatches.map(
-            (message, index) => {
-              const isCurrent =
-                index ===
-                safeSearchResultIndex;
+          {searchMatches.map((message, index) => {
+            const isCurrent =
+              index === safeSearchResultIndex;
 
-              return (
-                <button
-                  key={message.id}
-                  type="button"
-                  onClick={() =>
-                    onJumpToSearchResult(index)
+            return (
+              <button
+                key={message.id}
+                type="button"
+                onClick={() => onJumpToSearchResult(index)}
+                className={`
+                  w-full
+                  min-w-0
+                  rounded-xl
+                  border
+                  px-3
+                  py-2.5
+                  text-start
+                  transition-colors
+                  ${
+                    isCurrent
+                      ? "border-indigo-300 bg-indigo-50 dark:border-indigo-700 dark:bg-indigo-950/40"
+                      : "border-slate-200 bg-slate-50 hover:border-indigo-200 hover:bg-indigo-50/60 dark:border-slate-700 dark:bg-slate-950 dark:hover:border-indigo-700 dark:hover:bg-indigo-950/30"
                   }
-                  className={`
-                    w-full
-                    rounded-xl
-                    border
-                    px-3
-                    py-2.5
-                    text-start
-                    transition-colors
-                    ${
-                      isCurrent
-                        ? "border-indigo-300 bg-indigo-50 dark:border-indigo-700 dark:bg-indigo-950/40"
-                        : "border-slate-200 bg-slate-50 hover:border-indigo-200 hover:bg-indigo-50/60 dark:border-slate-700 dark:bg-slate-950 dark:hover:border-indigo-700 dark:hover:bg-indigo-950/30"
-                    }
-                  `}
-                >
-                  <div
+                `}
+              >
+                <div className="flex min-w-0 items-center justify-between gap-2">
+                  <span
                     className="
-                      flex
-                      items-center
-                      justify-between
-                      gap-2
-                    "
-                  >
-                    <span
-                      className="
-                        text-[10px]
-                        font-semibold
-                        text-indigo-500
-                        dark:text-indigo-400
-                      "
-                    >
-                      {String(
-                        message.senderId,
-                      ) === String(user?.id)
-                        ? isArabic
-                          ? "أنت"
-                          : "You"
-                        : selectedEmployee.name ||
-                          (isArabic
-                            ? "الدعم"
-                            : "Support")}
-                    </span>
-
-                    <span
-                      className="
-                        shrink-0
-                        text-[9px]
-                        text-slate-400
-                      "
-                    >
-                      {message.createdAt
-                        ? new Date(
-                            message.createdAt,
-                          ).toLocaleTimeString(
-                            isArabic
-                              ? "ar-EG"
-                              : "en-US",
-                            {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            },
-                          )
-                        : ""}
-                    </span>
-                  </div>
-
-                  <p
-                    className="
-                      mt-1
+                      min-w-0
                       truncate
-                      text-xs
-                      text-slate-600
-                      dark:text-slate-300
+                      text-[10px]
+                      font-semibold
+                      text-indigo-500
+                      dark:text-indigo-400
                     "
                   >
-                    {getSearchSnippet(
-                      message,
-                      isArabic,
-                    )}
-                  </p>
-                </button>
-              );
-            },
-          )}
+                    {String(message.senderId) === String(user?.id)
+                      ? isArabic
+                        ? "أنت"
+                        : "You"
+                      : selectedEmployee?.name ||
+                        (isArabic ? "الدعم" : "Support")}
+                  </span>
+
+                  <span
+                    className="
+                      shrink-0
+                      text-[9px]
+                      text-slate-400
+                    "
+                  >
+                    {message.createdAt
+                      ? new Date(
+                          message.createdAt,
+                        ).toLocaleTimeString(
+                          isArabic ? "ar-EG" : "en-US",
+                          {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          },
+                        )
+                      : ""}
+                  </span>
+                </div>
+
+                <p
+                  className="
+                    mt-1
+                    break-words
+                    text-xs
+                    text-slate-600
+                    dark:text-slate-300
+                    line-clamp-2
+                  "
+                >
+                  {getSearchSnippet(message, isArabic)}
+                </p>
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

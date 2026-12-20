@@ -1,5 +1,5 @@
-
 const STORAGE_KEY = "saas_core_features";
+const SECTION_SETTINGS_KEY = "saas_core_features_section";
 
 const defaultFeatures = [
   {
@@ -195,6 +195,23 @@ const defaultFeatures = [
   },
 ];
 
+const defaultSectionSettings = {
+  badge: {
+    en: "Why SaaS Core Pro?",
+    ar: "لماذا اخترتنا؟",
+  },
+
+  title: {
+    en: "Everything Included",
+    ar: "كل ما تحتاجه للبدء",
+  },
+
+  subtitle: {
+    en: "Launch your next SaaS project with a production-ready dashboard template packed with everything modern businesses need.",
+    ar: "إطلاق مشروعك القادم مع لوحة تحكم متكاملة ومجهزة بكل ما تحتاجه الشركات الحديثة.",
+  },
+};
+
 export function getFeatures() {
   const saved = localStorage.getItem(STORAGE_KEY);
 
@@ -215,6 +232,61 @@ export function saveFeatures(features) {
     STORAGE_KEY,
     JSON.stringify(features)
   );
+}
+
+export function getFeatureSectionSettings() {
+  const saved = localStorage.getItem(SECTION_SETTINGS_KEY);
+
+  if (!saved) {
+    return defaultSectionSettings;
+  }
+
+  const parsed = JSON.parse(saved);
+
+  return {
+    badge: {
+      ...defaultSectionSettings.badge,
+      ...parsed.badge,
+    },
+
+    title: {
+      ...defaultSectionSettings.title,
+      ...parsed.title,
+    },
+
+    subtitle: {
+      ...defaultSectionSettings.subtitle,
+      ...parsed.subtitle,
+    },
+  };
+}
+
+export function saveFeatureSectionSettings(settings) {
+  const currentSettings = getFeatureSectionSettings();
+
+  const updatedSettings = {
+    badge: {
+      ...currentSettings.badge,
+      ...settings.badge,
+    },
+
+    title: {
+      ...currentSettings.title,
+      ...settings.title,
+    },
+
+    subtitle: {
+      ...currentSettings.subtitle,
+      ...settings.subtitle,
+    },
+  };
+
+  localStorage.setItem(
+    SECTION_SETTINGS_KEY,
+    JSON.stringify(updatedSettings)
+  );
+
+  return updatedSettings;
 }
 
 export function addFeature(feature) {
@@ -292,4 +364,3 @@ export function toggleFeature(id) {
 
   return features;
 }
-

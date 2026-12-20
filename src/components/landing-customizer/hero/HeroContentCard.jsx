@@ -26,48 +26,44 @@ export default function HeroContentCard() {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-white/5 md:p-8">
-
-      {/* Dynamic Background Glow */}
+    <div className="relative min-w-0 overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/5 sm:p-6 md:p-8">
       <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-indigo-500/10 blur-3xl dark:bg-indigo-500/15" />
 
       {/* Card Header */}
-      <div className="relative z-10 mb-8 flex items-center justify-between border-b border-slate-200 pb-5 dark:border-white/10">
-        <div className="flex items-center gap-3.5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400">
-            <Edit3 className="h-5.5 w-5.5" />
+      <div className="relative z-10 mb-6 flex min-w-0 flex-col gap-4 border-b border-slate-200 pb-5 dark:border-white/10 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400 sm:h-11 sm:w-11">
+            <Edit3 className="h-5 w-5" />
           </div>
 
-          <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <div className="min-w-0">
+            <h2 className="break-words text-base font-bold text-slate-900 dark:text-white sm:text-xl">
               {management.content?.title || "Hero Content"}
             </h2>
 
-            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 break-words text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
               {management.content?.subtitle ||
                 "Main text elements for your hero header"}
             </p>
           </div>
         </div>
 
-        <div className="hidden items-center gap-1.5 rounded-full border border-indigo-500/20 bg-indigo-50/50 px-3 py-1 text-xs font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300 sm:flex">
+        <div className="hidden items-center gap-1.5 self-start rounded-full border border-indigo-500/20 bg-indigo-50/50 px-3 py-1 text-xs font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300 sm:flex">
           <Sparkles className="h-3.5 w-3.5 animate-pulse" />
           <span>Live Editor</span>
         </div>
       </div>
 
       {/* Form Fields */}
-      <div className="relative z-10 space-y-6">
-
+      <div className="relative z-10 min-w-0 space-y-6">
         {/* Badge */}
-        <div>
+        <div className="min-w-0">
           <label className="mb-2 block text-xs font-semibold text-slate-500 dark:text-slate-400">
             {management.content?.badge || "Badge Text"}
           </label>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {/* English */}
-            <div>
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="min-w-0">
               <label className="mb-1.5 block text-[11px] font-semibold text-slate-400 dark:text-slate-500">
                 English
               </label>
@@ -79,12 +75,11 @@ export default function HeroContentCard() {
                 onChange={(e) =>
                   updateLocalizedField("badge", "en", e.target.value)
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500"
+                className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500 sm:px-4"
               />
             </div>
 
-            {/* Arabic */}
-            <div dir="rtl">
+            <div className="min-w-0" dir="rtl">
               <label className="mb-1.5 block text-right text-[11px] font-semibold text-slate-400 dark:text-slate-500">
                 العربية
               </label>
@@ -96,22 +91,20 @@ export default function HeroContentCard() {
                 onChange={(e) =>
                   updateLocalizedField("badge", "ar", e.target.value)
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500"
+                className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500 sm:px-4"
               />
             </div>
           </div>
         </div>
 
         {/* Titles */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-          {/* Main Title */}
-          <div>
+        <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="min-w-0">
             <label className="mb-2 block text-xs font-semibold text-slate-500 dark:text-slate-400">
               {management.content?.mainTitle || "Main Title"}
             </label>
 
-            <div className="space-y-3">
+            <div className="min-w-0 space-y-3">
               <input
                 type="text"
                 value={hero?.title?.en || ""}
@@ -119,7 +112,7 @@ export default function HeroContentCard() {
                 onChange={(e) =>
                   updateLocalizedField("title", "en", e.target.value)
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500"
+                className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500 sm:px-4"
               />
 
               <input
@@ -130,30 +123,25 @@ export default function HeroContentCard() {
                 onChange={(e) =>
                   updateLocalizedField("title", "ar", e.target.value)
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500"
+                className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500 sm:px-4"
               />
             </div>
           </div>
 
-          {/* Title Highlight */}
-          <div>
+          <div className="min-w-0">
             <label className="mb-2 block text-xs font-semibold text-slate-500 dark:text-slate-400">
               {management.content?.titleHighlight || "Title Highlight"}
             </label>
 
-            <div className="space-y-3">
+            <div className="min-w-0 space-y-3">
               <input
                 type="text"
                 value={hero?.titleHighlight?.en || ""}
                 placeholder="Faster Than Ever"
                 onChange={(e) =>
-                  updateLocalizedField(
-                    "titleHighlight",
-                    "en",
-                    e.target.value
-                  )
+                  updateLocalizedField("titleHighlight", "en", e.target.value)
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500"
+                className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500 sm:px-4"
               />
 
               <input
@@ -162,75 +150,57 @@ export default function HeroContentCard() {
                 value={hero?.titleHighlight?.ar || ""}
                 placeholder="أسرع من أي وقت مضى"
                 onChange={(e) =>
-                  updateLocalizedField(
-                    "titleHighlight",
-                    "ar",
-                    e.target.value
-                  )
+                  updateLocalizedField("titleHighlight", "ar", e.target.value)
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500"
+                className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500 sm:px-4"
               />
             </div>
           </div>
         </div>
 
         {/* Description */}
-        <div>
+        <div className="min-w-0">
           <label className="mb-2 block text-xs font-semibold text-slate-500 dark:text-slate-400">
             {management.content?.description || "Description"}
           </label>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-
-            {/* English */}
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
             <textarea
               rows={5}
               value={hero?.description?.en || ""}
               placeholder="Launch your next SaaS project with a production-ready dashboard template..."
               onChange={(e) =>
-                updateLocalizedField(
-                  "description",
-                  "en",
-                  e.target.value
-                )
+                updateLocalizedField("description", "en", e.target.value)
               }
-              className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500"
+              className="w-full min-w-0 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500 sm:px-4"
             />
 
-            {/* Arabic */}
             <textarea
               rows={5}
               dir="rtl"
               value={hero?.description?.ar || ""}
               placeholder="أطلق مشروع SaaS القادم باستخدام قالب لوحة تحكم جاهز للإنتاج..."
               onChange={(e) =>
-                updateLocalizedField(
-                  "description",
-                  "ar",
-                  e.target.value
-                )
+                updateLocalizedField("description", "ar", e.target.value)
               }
-              className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500"
+              className="w-full min-w-0 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500 sm:px-4"
             />
           </div>
         </div>
 
         {/* Browser Title */}
-        <div>
+        <div className="min-w-0">
           <label className="mb-2 block text-xs font-semibold text-slate-500 dark:text-slate-400">
             Browser Title
           </label>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
             <input
               type="text"
               value={hero?.browserTitle?.en || ""}
               placeholder="SaaS Core Pro"
-              onChange={(e) =>
-                updateBrowserTitle("en", e.target.value)
-              }
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500"
+              onChange={(e) => updateBrowserTitle("en", e.target.value)}
+              className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500 sm:px-4"
             />
 
             <input
@@ -238,14 +208,11 @@ export default function HeroContentCard() {
               dir="rtl"
               value={hero?.browserTitle?.ar || ""}
               placeholder="SaaS Core Pro"
-              onChange={(e) =>
-                updateBrowserTitle("ar", e.target.value)
-              }
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500"
+              onChange={(e) => updateBrowserTitle("ar", e.target.value)}
+              className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#0f172a] dark:text-white dark:placeholder:text-slate-500 sm:px-4"
             />
           </div>
         </div>
-
       </div>
     </div>
   );

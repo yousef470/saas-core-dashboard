@@ -49,21 +49,21 @@ function PlatformSettings({
   ];
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="text-xl font-bold">
+    <div className="space-y-6 sm:space-y-8 min-w-0">
+      <div className="min-w-0">
+        <h2 className="text-xl sm:text-2xl font-bold break-words">
           {t.settingsPage.platformSettingsTitle}
         </h2>
 
-        <p className="text-sm text-slate-500 mt-1">
+        <p className="text-sm text-slate-500 mt-1 break-words">
           {t.settingsPage.platformSettingsDescription}
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 min-w-0">
         {/* Appearance */}
         <div
-          className="rounded-3xl border p-6"
+          className="rounded-2xl sm:rounded-3xl border p-4 sm:p-6 min-w-0"
           style={{
             borderColor: "var(--border)",
             background: "var(--bg-card)",
@@ -77,44 +77,44 @@ function PlatformSettings({
             {t.settingsPage.appearanceDescription}
           </p>
 
-          <div className="grid grid-cols-3 gap-3 mt-6">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-5 sm:mt-6">
             <button
               onClick={() => toggleDarkMode(false)}
-              className={`rounded-2xl border p-4 transition ${
+              className={`min-w-0 rounded-xl sm:rounded-2xl border p-2 sm:p-4 transition ${
                 !darkMode
                   ? "border-indigo-500 bg-indigo-500/10"
                   : ""
               }`}
               style={{ borderColor: "var(--border)" }}
             >
-              ☀️
-              <div className="mt-2 text-sm">
+              <span className="text-xl sm:text-2xl">☀️</span>
+              <div className="mt-2 text-xs sm:text-sm break-words">
                 {t.settingsPage.light}
               </div>
             </button>
 
             <button
               onClick={() => toggleDarkMode(true)}
-              className={`rounded-2xl border p-4 transition ${
+              className={`min-w-0 rounded-xl sm:rounded-2xl border p-2 sm:p-4 transition ${
                 darkMode
                   ? "border-indigo-500 bg-indigo-500/10"
                   : ""
               }`}
               style={{ borderColor: "var(--border)" }}
             >
-              🌙
-              <div className="mt-2 text-sm">
+              <span className="text-xl sm:text-2xl">🌙</span>
+              <div className="mt-2 text-xs sm:text-sm break-words">
                 {t.settingsPage.dark}
               </div>
             </button>
 
             <button
               type="button"
-              className="rounded-2xl border p-4"
+              className="min-w-0 rounded-xl sm:rounded-2xl border p-2 sm:p-4"
               style={{ borderColor: "var(--border)" }}
             >
-              💻
-              <div className="mt-2 text-sm">
+              <span className="text-xl sm:text-2xl">💻</span>
+              <div className="mt-2 text-xs sm:text-sm break-words">
                 {t.settingsPage.system}
               </div>
             </button>
@@ -123,7 +123,7 @@ function PlatformSettings({
 
         {/* Language */}
         <div
-          className="rounded-3xl border p-6"
+          className="rounded-2xl sm:rounded-3xl border p-4 sm:p-6 min-w-0"
           style={{
             borderColor: "var(--border)",
             background: "var(--bg-card)",
@@ -140,7 +140,7 @@ function PlatformSettings({
           <select
             value={lang}
             onChange={() => toggleLanguage()}
-            className="mt-4 w-full h-11 rounded-xl border px-3 bg-transparent outline-none bg-white dark:bg-slate-900"
+            className="mt-4 w-full h-11 rounded-xl border px-3 bg-transparent outline-none bg-white dark:bg-slate-900 text-sm min-w-0"
             style={{ borderColor: "var(--border)" }}
           >
             <option value="en">English</option>
@@ -150,7 +150,7 @@ function PlatformSettings({
 
         {/* Notifications */}
         <div
-          className="rounded-3xl border p-6 md:col-span-2"
+          className="rounded-2xl sm:rounded-3xl border p-4 sm:p-6 md:col-span-2 min-w-0"
           style={{
             borderColor: "var(--border)",
             background: "var(--bg-card)",
@@ -164,18 +164,20 @@ function PlatformSettings({
             {t.settingsPage.notificationsDesc}
           </p>
 
-          <div className="space-y-5 mt-6">
+          <div className="space-y-4 sm:space-y-5 mt-5 sm:mt-6">
             {notificationItems.map((item) => (
               <div
                 key={item.title}
-                className="flex items-center justify-between"
+                className="flex items-center justify-between gap-4 min-w-0"
               >
-                <span>{item.title}</span>
+                <span className="text-sm sm:text-base min-w-0 break-words">
+                  {item.title}
+                </span>
 
                 <button
                   type="button"
                   onClick={() => item.action(!item.state)}
-                  className={`relative w-14 h-8 rounded-full transition-all duration-300 ${
+                  className={`relative shrink-0 w-14 h-8 rounded-full transition-all duration-300 ${
                     item.state
                       ? "bg-gradient-to-r from-indigo-600 to-violet-600"
                       : "bg-slate-300 dark:bg-slate-700"
@@ -196,19 +198,19 @@ function PlatformSettings({
 
         {/* Maintenance Mode */}
         <div
-          className="rounded-3xl border p-6 md:col-span-2"
+          className="rounded-2xl sm:rounded-3xl border p-4 sm:p-6 md:col-span-2 min-w-0"
           style={{
             borderColor: "var(--border)",
             background: "var(--bg-card)",
           }}
         >
-          <div className="flex items-start justify-between gap-5">
-            <div>
+          <div className="flex items-start justify-between gap-4 sm:gap-5">
+            <div className="min-w-0">
               <h3 className="font-semibold">
                 {t.settingsPage.maintenanceMode}
               </h3>
 
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-slate-500 mt-1 break-words">
                 {t.settingsPage.maintenanceModeDesc}
               </p>
             </div>
@@ -218,7 +220,7 @@ function PlatformSettings({
               onClick={() =>
                 setMaintenanceMode(!maintenanceMode)
               }
-              className={`relative w-14 h-8 rounded-full transition-all duration-300 ${
+              className={`relative shrink-0 w-14 h-8 rounded-full transition-all duration-300 ${
                 maintenanceMode
                   ? "bg-gradient-to-r from-indigo-600 to-violet-600"
                   : "bg-slate-300 dark:bg-slate-700"

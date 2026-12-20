@@ -14,64 +14,97 @@ export default function CTA() {
   const language = lang === "ar" ? "ar" : "en";
 
   return (
-    <section className="py-32 bg-white dark:bg-[#050b16]">
-      <div className="max-w-5xl mx-auto px-6">
+    <section className="bg-white py-16 transition-colors sm:py-20 lg:py-32 dark:bg-[#050b16]">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
+          dir={language === "ar" ? "rtl" : "ltr"}
           className="
-            rounded-[40px]
+            rounded-3xl
             border
             border-slate-200
             bg-gradient-to-r
             from-indigo-50
             via-violet-50
             to-pink-50
+            p-6
+            text-center
+            shadow-2xl
+            shadow-indigo-900/10
+            transition-colors
+            sm:rounded-[40px]
+            sm:p-10
+            lg:p-20
             dark:border-white/10
             dark:from-indigo-900/40
             dark:via-violet-900/30
             dark:to-pink-900/30
-            p-20
-            text-center
-            shadow-2xl
-            shadow-indigo-900/10
             dark:shadow-indigo-900/20
           "
         >
           <span
-            className="inline-flex mb-6 rounded-full bg-indigo-100 border border-indigo-200 px-4 py-2 text-indigo-700 dark:bg-indigo-600/20 dark:border-indigo-500/30 dark:text-indigo-300 text-sm font-semibold"
+            className="
+              mb-5
+              inline-flex
+              rounded-full
+              border
+              border-indigo-200
+              bg-indigo-100
+              px-3
+              py-1.5
+              text-xs
+              font-semibold
+              text-indigo-700
+              sm:mb-6
+              sm:px-4
+              sm:py-2
+              sm:text-sm
+              dark:border-indigo-500/30
+              dark:bg-indigo-600/20
+              dark:text-indigo-300
+            "
           >
             {cta.badge?.[language] || cta.badge?.en || ""}
           </span>
 
-          <h2 className="text-5xl font-black text-slate-900 dark:text-white">
+          <h2 className="break-words text-3xl font-black leading-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-white">
             {cta.title?.[language] || cta.title?.en || ""}
           </h2>
 
-          <p className="mt-8 text-slate-600 dark:text-slate-300 text-xl leading-9 max-w-3xl mx-auto">
+          <p className="mx-auto mt-5 max-w-3xl break-words text-sm leading-7 text-slate-600 sm:mt-6 sm:text-base sm:leading-8 lg:mt-8 lg:text-xl lg:leading-9 dark:text-slate-300">
             {cta.description?.[language] || cta.description?.en || ""}
           </p>
 
-          <div className="mt-12 flex justify-center gap-5 flex-wrap">
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:gap-5 lg:mt-12">
             <Link
               to={cta.primaryLink}
               className="
                 group
-                px-8
-                py-5
-                rounded-2xl
+                flex
+                w-full
+                items-center
+                justify-center
+                gap-2
+                rounded-xl
                 bg-gradient-to-r
                 from-indigo-600
                 to-violet-600
-                text-white
+                px-6
+                py-4
+                text-sm
                 font-semibold
-                flex
-                items-center
-                gap-2
-                hover:scale-105
+                text-white
                 transition-all
+                hover:scale-[1.02]
+                sm:w-auto
+                sm:rounded-2xl
+                sm:px-8
+                sm:py-5
+                sm:text-base
+                sm:hover:scale-105
               "
             >
               {cta.primaryText?.[language] ||
@@ -80,24 +113,35 @@ export default function CTA() {
 
               <ArrowRight
                 size={18}
-                className="group-hover:translate-x-1 transition-transform"
+                className="shrink-0 transition-transform group-hover:translate-x-1"
               />
             </Link>
 
             <Link
               to={cta.secondaryLink}
               className="
-                px-8
-                py-5
-                rounded-2xl
+                flex
+                w-full
+                items-center
+                justify-center
+                rounded-xl
                 border
                 border-slate-300
+                px-6
+                py-4
+                text-sm
+                font-semibold
                 text-slate-800
+                transition-all
                 hover:bg-slate-100
+                sm:w-auto
+                sm:rounded-2xl
+                sm:px-8
+                sm:py-5
+                sm:text-base
                 dark:border-slate-600
                 dark:text-white
                 dark:hover:bg-slate-800
-                transition-all
               "
             >
               {cta.secondaryText?.[language] ||

@@ -13,7 +13,6 @@ export default function NavbarManagement() {
   const { navbar, updateNavbar, resetNavbar } = useNavbar();
   const { t } = useTheme();
 
-  // State Control
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingLink, setEditingLink] = useState(null);
 
@@ -22,7 +21,10 @@ export default function NavbarManagement() {
   const m = t?.navbarManagement || {};
 
   const translationOptions = [
-    { value: "", label: m.customNoTranslation || "Custom / No Translation" },
+    {
+      value: "",
+      label: m.customNoTranslation || "Custom / No Translation",
+    },
     { value: "features", label: m.features || "Features" },
     { value: "pricing", label: m.pricing || "Pricing" },
     { value: "faq", label: m.faq || "FAQ" },
@@ -31,7 +33,6 @@ export default function NavbarManagement() {
     { value: "showcase", label: m.showcase || "Showcase" },
   ];
 
-  // Handlers
   const handleOpenAddModal = () => {
     setEditingLink({
       id: crypto.randomUUID(),
@@ -40,6 +41,7 @@ export default function NavbarManagement() {
       enabled: true,
       translationKey: "",
     });
+
     setIsModalOpen(true);
   };
 
@@ -57,12 +59,14 @@ export default function NavbarManagement() {
     e.preventDefault();
     if (!editingLink) return;
 
-    const exists = navbar.links.some((l) => l.id === editingLink.id);
+    const exists = navbar.links.some(
+      (link) => link.id === editingLink.id
+    );
 
     if (exists) {
       updateNavbar({
-        links: navbar.links.map((l) =>
-          l.id === editingLink.id ? editingLink : l
+        links: navbar.links.map((link) =>
+          link.id === editingLink.id ? editingLink : link
         ),
       });
     } else {
@@ -82,9 +86,16 @@ export default function NavbarManagement() {
 
   const moveLink = (index, direction) => {
     const newLinks = [...navbar.links];
-    const targetIndex = direction === "up" ? index - 1 : index + 1;
 
-    if (targetIndex < 0 || targetIndex >= newLinks.length) return;
+    const targetIndex =
+      direction === "up" ? index - 1 : index + 1;
+
+    if (
+      targetIndex < 0 ||
+      targetIndex >= newLinks.length
+    ) {
+      return;
+    }
 
     [newLinks[index], newLinks[targetIndex]] = [
       newLinks[targetIndex],
@@ -96,35 +107,57 @@ export default function NavbarManagement() {
 
   return (
     <>
-      <div className="max-w-6xl mx-auto space-y-8 p-4 sm:p-6">
-        <NavbarHeader m={m} onReset={resetNavbar} />
+      <div
+        className="
+          mx-auto w-full max-w-6xl min-w-0
+          space-y-5
+          overflow-x-hidden
+          p-0
+          sm:space-y-6 sm:p-2
+          md:space-y-8 md:p-4
+        "
+      >
+        <div className="min-w-0 max-w-full">
+          <NavbarHeader
+            m={m}
+            onReset={resetNavbar}
+          />
+        </div>
 
-        <NavbarGeneralSettings
-          navbar={navbar}
-          updateNavbar={updateNavbar}
-          m={m}
-        />
+        <div className="min-w-0 max-w-full">
+          <NavbarGeneralSettings
+            navbar={navbar}
+            updateNavbar={updateNavbar}
+            m={m}
+          />
+        </div>
 
-        <NavbarLinksTable
-          links={navbar.links}
-          m={m}
-          onOpenAddModal={handleOpenAddModal}
-          onOpenEditModal={handleOpenEditModal}
-          onDeleteLink={deleteLink}
-          onMoveLink={moveLink}
-        />
+        <div className="min-w-0 max-w-full">
+          <NavbarLinksTable
+            links={navbar.links}
+            m={m}
+            onOpenAddModal={handleOpenAddModal}
+            onOpenEditModal={handleOpenEditModal}
+            onDeleteLink={deleteLink}
+            onMoveLink={moveLink}
+          />
+        </div>
 
-        <NavbarAuthControls
-          navbar={navbar}
-          updateNavbar={updateNavbar}
-          m={m}
-        />
+        <div className="min-w-0 max-w-full">
+          <NavbarAuthControls
+            navbar={navbar}
+            updateNavbar={updateNavbar}
+            m={m}
+          />
+        </div>
 
-        <NavbarUserActions
-          navbar={navbar}
-          updateNavbar={updateNavbar}
-          m={m}
-        />
+        <div className="min-w-0 max-w-full">
+          <NavbarUserActions
+            navbar={navbar}
+            updateNavbar={updateNavbar}
+            m={m}
+          />
+        </div>
       </div>
 
       <NavbarLinkModal

@@ -6,12 +6,18 @@ import {
   updateFeature,
   deleteFeature,
   toggleFeature,
+  getFeatureSectionSettings,
+  saveFeatureSectionSettings,
 } from "../services/features/featureService";
 
 import { FeatureContext } from "./feature-context";
 
 export function FeatureProvider({ children }) {
   const [features, setFeatures] = useState(getFeatures());
+
+  const [sectionSettings, setSectionSettings] = useState(
+    getFeatureSectionSettings()
+  );
 
   const createFeature = (feature) => {
     addFeature(feature);
@@ -37,6 +43,12 @@ export function FeatureProvider({ children }) {
     setFeatures(getFeatures());
   };
 
+  const handleUpdateSectionSettings = (settings) => {
+    const updatedSettings = saveFeatureSectionSettings(settings);
+
+    setSectionSettings(updatedSettings);
+  };
+
   const value = useMemo(
     () => ({
       features,
@@ -48,11 +60,17 @@ export function FeatureProvider({ children }) {
       deleteFeature: handleDeleteFeature,
 
       toggleFeature: handleToggleFeature,
+
+      sectionSettings,
+
+      updateSectionSettings: handleUpdateSectionSettings,
     }),
-    [features],
+    [features, sectionSettings],
   );
 
   return (
-    <FeatureContext.Provider value={value}>{children}</FeatureContext.Provider>
+    <FeatureContext.Provider value={value}>
+      {children}
+    </FeatureContext.Provider>
   );
 }

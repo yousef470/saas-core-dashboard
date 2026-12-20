@@ -37,9 +37,7 @@ function SalesAnalytics() {
   const { user, isGuest } = useAuth();
 
   const isGuestAdmin =
-    isGuest &&
-    user?.accountType === "owner" &&
-    user?.isDemo === true;
+    isGuest && user?.accountType === "owner" && user?.isDemo === true;
 
   // ==================================================
   // ANALYTICS DATA
@@ -57,53 +55,20 @@ function SalesAnalytics() {
 
   useEffect(() => {
     const handleCRMUpdate = () => refreshAnalytics();
-
     const handlePricingUpdate = () => refreshAnalytics();
-
     const handleOrdersUpdate = () => refreshAnalytics();
-
     const handleWindowFocus = () => refreshAnalytics();
 
-    window.addEventListener(
-      "crm:customers-updated",
-      handleCRMUpdate,
-    );
-
-    window.addEventListener(
-      "pricing-updated",
-      handlePricingUpdate,
-    );
-
-    window.addEventListener(
-      "orders-updated",
-      handleOrdersUpdate,
-    );
-
-    window.addEventListener(
-      "focus",
-      handleWindowFocus,
-    );
+    window.addEventListener("crm:customers-updated", handleCRMUpdate);
+    window.addEventListener("pricing-updated", handlePricingUpdate);
+    window.addEventListener("orders-updated", handleOrdersUpdate);
+    window.addEventListener("focus", handleWindowFocus);
 
     return () => {
-      window.removeEventListener(
-        "crm:customers-updated",
-        handleCRMUpdate,
-      );
-
-      window.removeEventListener(
-        "pricing-updated",
-        handlePricingUpdate,
-      );
-
-      window.removeEventListener(
-        "orders-updated",
-        handleOrdersUpdate,
-      );
-
-      window.removeEventListener(
-        "focus",
-        handleWindowFocus,
-      );
+      window.removeEventListener("crm:customers-updated", handleCRMUpdate);
+      window.removeEventListener("pricing-updated", handlePricingUpdate);
+      window.removeEventListener("orders-updated", handleOrdersUpdate);
+      window.removeEventListener("focus", handleWindowFocus);
     };
   }, [refreshAnalytics]);
 
@@ -120,10 +85,7 @@ function SalesAnalytics() {
   // FILTERS
   // ==================================================
 
-  const customers = useMemo(
-    () => raw?.customers || [],
-    [raw?.customers],
-  );
+  const customers = useMemo(() => raw?.customers || [], [raw?.customers]);
 
   const [filterPlan, setFilterPlan] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
@@ -154,9 +116,7 @@ function SalesAnalytics() {
   const avgRevenue = revenueStats.averageOrderValue;
   const revenueGrowth = revenueStats.growth;
 
-  const activePlans = planStats.filter(
-    (plan) => plan.customers > 0,
-  ).length;
+  const activePlans = planStats.filter((plan) => plan.customers > 0).length;
 
   // ==================================================
   // PERFORMANCE CARDS
@@ -238,10 +198,7 @@ function SalesAnalytics() {
           typeof plan.name === "object"
             ? plan.name?.[lang] || plan.name?.en || plan.name?.ar || plan.id
             : plan.name || plan.id,
-        share:
-          totalRevenue > 0
-            ? (plan.revenue / totalRevenue) * 100
-            : 0,
+        share: totalRevenue > 0 ? (plan.revenue / totalRevenue) * 100 : 0,
       }));
   }, [planStats, totalRevenue, lang]);
 
@@ -262,16 +219,12 @@ function SalesAnalytics() {
 
   const bestPlan = topPlans.length > 0 ? topPlans[0] : null;
 
-  const totalUsersByPlan = pieData.reduce(
-    (sum, item) => sum + item.value,
-    0,
-  );
+  const totalUsersByPlan = pieData.reduce((sum, item) => sum + item.value, 0);
 
   const activeRate = customerStats.activeRate;
 
   const totalPending = filteredCustomers.filter(
-    (customer) =>
-      String(customer.status || "").toLowerCase() === "pending",
+    (customer) => String(customer.status || "").toLowerCase() === "pending",
   ).length;
 
   const totalCanceled = filteredCustomers.filter((customer) =>
@@ -319,13 +272,12 @@ function SalesAnalytics() {
   // EMPTY STATE
   // ==================================================
 
-  const hasAnalyticsData =
-    customers.length > 0 || raw?.orders?.length > 0;
+  const hasAnalyticsData = customers.length > 0 || raw?.orders?.length > 0;
 
   if (!hasAnalyticsData) {
     return (
-      <div className="flex flex-col items-center justify-center py-32 text-center backdrop-blur-xl bg-white/40 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl shadow-sm">
-        <h2 className="text-2xl font-bold mb-2 bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+      <div className="w-full min-w-0 flex flex-col items-center justify-center py-20 sm:py-32 px-4 text-center backdrop-blur-xl bg-white/40 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl shadow-sm">
+        <h2 className="text-xl sm:text-2xl font-bold mb-2 bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
           {t.salesAnalyticsPage.noData}
         </h2>
 
@@ -344,59 +296,50 @@ function SalesAnalytics() {
     typeof document !== "undefined" &&
     document.documentElement.classList.contains("dark");
 
-  const chartGrid = isDark
-    ? "rgba(255,255,255,0.06)"
-    : "rgba(0,0,0,0.05)";
+  const chartGrid = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)";
 
   const chartText = isDark ? "#94a3b8" : "#64748b";
 
-  const COLORS = [
-    "#6366f1",
-    "#8b5cf6",
-    "#06b6d4",
-    "#ec4899",
-    "#10b981",
-  ];
+  const COLORS = ["#6366f1", "#8b5cf6", "#06b6d4", "#ec4899", "#10b981"];
 
   // ==================================================
   // RENDER
   // ==================================================
 
   return (
-    <div className="space-y-8 animate-fade-in pb-12 text-slate-900 dark:text-slate-100 max-w-[1600px] mx-auto">
-
+    <div className="w-full min-w-0 space-y-6 sm:space-y-8 animate-fade-in pb-8 sm:pb-12 text-slate-900 dark:text-slate-100 max-w-[1600px] mx-auto">
       {/* Page Header */}
 
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold mb-2">
-            <Sparkles size={14} /> Analytics Dashboard
+      <div className="min-w-0 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-5 bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+        <div className="min-w-0">
+          <div className="inline-flex max-w-full items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold mb-2">
+            <Sparkles size={14} className="shrink-0" />
+            <span className="truncate">Analytics Dashboard</span>
           </div>
 
-          <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight break-words bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
             {t.salesAnalyticsPage.title}
           </h1>
 
-          <p className="text-sm mt-1 text-slate-500 dark:text-slate-400">
+          <p className="text-xs sm:text-sm mt-1 text-slate-500 dark:text-slate-400 break-words">
             {t.salesAnalyticsPage.subtitle}
           </p>
         </div>
 
         {/* Filters */}
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 uppercase tracking-wider mr-1">
-            <Filter size={14} /> Filters:
+        <div className="w-full lg:w-auto min-w-0 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 uppercase tracking-wider sm:mr-1">
+            <Filter size={14} className="shrink-0" />
+            <span>Filters:</span>
           </div>
 
           <select
             value={filterPlan}
             onChange={(e) => setFilterPlan(e.target.value)}
-            className="px-4 py-2.5 rounded-2xl border bg-white dark:bg-slate-900/90 text-sm font-medium text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all cursor-pointer"
+            className="w-full sm:w-auto sm:min-w-[150px] min-w-0 px-4 py-2.5 rounded-xl sm:rounded-2xl border bg-white dark:bg-slate-900/90 text-sm font-medium text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all cursor-pointer"
           >
-            <option value="all">
-              {t.salesAnalyticsPage.allPlans}
-            </option>
+            <option value="all">{t.salesAnalyticsPage.allPlans}</option>
 
             {planStats.map((plan) => (
               <option key={plan.id} value={plan.id}>
@@ -410,56 +353,45 @@ function SalesAnalytics() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2.5 rounded-2xl border bg-white dark:bg-slate-900/90 text-sm font-medium text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all cursor-pointer"
+            className="w-full sm:w-auto sm:min-w-[150px] min-w-0 px-4 py-2.5 rounded-xl sm:rounded-2xl border bg-white dark:bg-slate-900/90 text-sm font-medium text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all cursor-pointer"
           >
-            <option value="all">
-              {t.salesAnalyticsPage.allStatus}
-            </option>
-
-            <option value="active">
-              {t.salesAnalyticsPage.active}
-            </option>
-
-            <option value="pending">
-              {t.salesAnalyticsPage.pending}
-            </option>
-
-            <option value="canceled">
-              {t.salesAnalyticsPage.canceled}
-            </option>
+            <option value="all">{t.salesAnalyticsPage.allStatus}</option>
+            <option value="active">{t.salesAnalyticsPage.active}</option>
+            <option value="pending">{t.salesAnalyticsPage.pending}</option>
+            <option value="canceled">{t.salesAnalyticsPage.canceled}</option>
           </select>
         </div>
       </div>
 
       {/* Performance Overview */}
 
-      <div className="space-y-4">
-        <h2 className="text-lg font-bold text-slate-800 dark:text-slate-200 px-1">
+      <div className="min-w-0 space-y-3 sm:space-y-4">
+        <h2 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-200 px-1">
           {t.salesAnalyticsPage.performanceOverview}
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
           {performanceCards.map((card, idx) => (
             <div
               key={idx}
-              className={`relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${card.borderAccent} group`}
+              className={`relative min-w-0 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl p-3 sm:p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${card.borderAccent} group`}
             >
               <div
                 className={`absolute inset-0 bg-gradient-to-br ${card.bgGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
               />
 
-              <div className="relative z-10 flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <div className="relative z-10 flex items-start justify-between gap-2">
+                <span className="min-w-0 text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider text-slate-400 break-words">
                   {card.title}
                 </span>
 
-                <div className="h-10 w-10 rounded-2xl flex items-center justify-center bg-slate-100 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-700/50 shadow-inner">
+                <div className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 rounded-xl sm:rounded-2xl flex items-center justify-center bg-slate-100 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-700/50 shadow-inner">
                   {card.icon}
                 </div>
               </div>
 
-              <div className="relative z-10 mt-4 flex items-baseline justify-between">
-                <h3 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              <div className="relative z-10 mt-3 sm:mt-4 min-w-0">
+                <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white break-words">
                   {card.value}
                 </h3>
               </div>
@@ -470,10 +402,10 @@ function SalesAnalytics() {
 
       {/* Monthly Revenue */}
 
-      <div className="p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-2">
-          <div>
-            <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100">
+      <div className="min-w-0 p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-2">
+          <div className="min-w-0">
+            <h3 className="font-bold text-base sm:text-lg text-slate-800 dark:text-slate-100">
               {t.salesAnalyticsPage.monthlyRevenue}
             </h3>
 
@@ -483,11 +415,11 @@ function SalesAnalytics() {
           </div>
         </div>
 
-        <div className="w-full h-80 text-xs font-medium">
+        <div className="w-full min-w-0 h-60 sm:h-72 lg:h-80 text-[10px] sm:text-xs font-medium">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={monthlyRevenueData}
-              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+              margin={{ top: 10, right: 5, left: -20, bottom: 0 }}
             >
               <defs>
                 <linearGradient
@@ -513,12 +445,16 @@ function SalesAnalytics() {
                 stroke={chartText}
                 tickLine={false}
                 axisLine={false}
+                tick={{ fontSize: 10 }}
+                minTickGap={12}
               />
 
               <YAxis
                 stroke={chartText}
                 tickLine={false}
                 axisLine={false}
+                tick={{ fontSize: 10 }}
+                width={42}
               />
 
               <Tooltip
@@ -536,6 +472,7 @@ function SalesAnalytics() {
                   backdropFilter: "blur(12px)",
                   borderRadius: "16px",
                   boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1)",
+                  fontSize: "12px",
                 }}
               />
 
@@ -554,12 +491,11 @@ function SalesAnalytics() {
 
       {/* Secondary Charts */}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
+      <div className="min-w-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Revenue by Plan */}
 
-        <div className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 shadow-sm flex flex-col justify-between">
-          <div className="mb-4">
+        <div className="min-w-0 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 shadow-sm flex flex-col justify-between">
+          <div className="mb-4 min-w-0">
             <h3 className="font-bold text-base text-slate-800 dark:text-slate-200">
               {t.salesAnalyticsPage.revenueByPlan}
             </h3>
@@ -569,20 +505,14 @@ function SalesAnalytics() {
             </p>
           </div>
 
-          <div className="w-full h-64 text-xs font-medium">
+          <div className="w-full min-w-0 h-60 sm:h-64 text-[10px] sm:text-xs font-medium">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={revenueData}
-                margin={{ top: 10, right: 5, left: -25, bottom: 0 }}
+                margin={{ top: 10, right: 5, left: -20, bottom: 0 }}
               >
                 <defs>
-                  <linearGradient
-                    id="colorRevenue"
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
-                  >
+                  <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.4} />
                     <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
                   </linearGradient>
@@ -599,12 +529,16 @@ function SalesAnalytics() {
                   stroke={chartText}
                   tickLine={false}
                   axisLine={false}
+                  tick={{ fontSize: 10 }}
+                  minTickGap={10}
                 />
 
                 <YAxis
                   stroke={chartText}
                   tickLine={false}
                   axisLine={false}
+                  tick={{ fontSize: 10 }}
+                  width={42}
                 />
 
                 <Tooltip
@@ -617,6 +551,7 @@ function SalesAnalytics() {
                       : "rgba(0,0,0,0.08)",
                     backdropFilter: "blur(12px)",
                     borderRadius: "16px",
+                    fontSize: "12px",
                   }}
                 />
 
@@ -635,8 +570,8 @@ function SalesAnalytics() {
 
         {/* Plan Distribution */}
 
-        <div className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 shadow-sm flex flex-col justify-between">
-          <div>
+        <div className="min-w-0 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 shadow-sm flex flex-col justify-between">
+          <div className="min-w-0">
             <h3 className="font-bold text-base text-slate-800 dark:text-slate-200">
               {t.salesAnalyticsPage.planDistribution}
             </h3>
@@ -646,19 +581,23 @@ function SalesAnalytics() {
             </p>
           </div>
 
-          <div className="relative flex justify-center items-center h-64">
+          <div className="relative flex justify-center items-center w-full min-w-0 h-60 sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Legend
                   iconType="circle"
-                  wrapperStyle={{ bottom: -5, fontSize: "11px" }}
+                  wrapperStyle={{
+                    bottom: -5,
+                    fontSize: "10px",
+                    maxWidth: "100%",
+                  }}
                 />
 
                 <Pie
                   data={pieData}
                   dataKey="value"
-                  innerRadius={65}
-                  outerRadius={88}
+                  innerRadius="48%"
+                  outerRadius="68%"
                   paddingAngle={6}
                   cornerRadius={8}
                   stroke={isDark ? "#0f172a" : "#ffffff"}
@@ -666,10 +605,7 @@ function SalesAnalytics() {
                   nameKey="name"
                 >
                   {pieData.map((_, index) => (
-                    <Cell
-                      key={index}
-                      fill={COLORS[index % COLORS.length]}
-                    />
+                    <Cell key={index} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
 
@@ -681,17 +617,18 @@ function SalesAnalytics() {
                     backdropFilter: "blur(12px)",
                     borderRadius: "12px",
                     border: "none",
+                    fontSize: "12px",
                   }}
                 />
               </PieChart>
             </ResponsiveContainer>
 
             <div className="absolute flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-3xl font-black text-slate-900 dark:text-white">
+              <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
                 {totalUsersByPlan.toLocaleString()}
               </span>
 
-              <span className="text-[10px] tracking-wider uppercase text-slate-400 font-semibold">
+              <span className="text-[9px] sm:text-[10px] tracking-wider uppercase text-slate-400 font-semibold">
                 {t.salesAnalyticsPage.totalUsers}
               </span>
             </div>
@@ -700,8 +637,8 @@ function SalesAnalytics() {
 
         {/* Customer Status */}
 
-        <div className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 shadow-sm flex flex-col justify-between">
-          <div className="mb-4">
+        <div className="min-w-0 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 shadow-sm flex flex-col justify-between md:col-span-2 lg:col-span-1">
+          <div className="mb-4 min-w-0">
             <h3 className="font-bold text-base text-slate-800 dark:text-slate-200">
               {t.salesAnalyticsPage.customerStatus}
             </h3>
@@ -711,11 +648,11 @@ function SalesAnalytics() {
             </p>
           </div>
 
-          <div className="w-full h-64 text-xs font-medium">
+          <div className="w-full min-w-0 h-60 sm:h-64 text-[10px] sm:text-xs font-medium">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={chartCustomerStatusData}
-                margin={{ top: 10, right: 5, left: -25, bottom: 0 }}
+                margin={{ top: 10, right: 5, left: -20, bottom: 0 }}
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
@@ -728,12 +665,16 @@ function SalesAnalytics() {
                   stroke={chartText}
                   tickLine={false}
                   axisLine={false}
+                  tick={{ fontSize: 10 }}
+                  minTickGap={8}
                 />
 
                 <YAxis
                   stroke={chartText}
                   tickLine={false}
                   axisLine={false}
+                  tick={{ fontSize: 10 }}
+                  width={42}
                 />
 
                 <Tooltip
@@ -744,6 +685,7 @@ function SalesAnalytics() {
                     backdropFilter: "blur(12px)",
                     borderRadius: "16px",
                     borderColor: "transparent",
+                    fontSize: "12px",
                   }}
                 />
 
@@ -761,27 +703,27 @@ function SalesAnalytics() {
 
       {/* Insights Grid */}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="min-w-0 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         {insights.map((item, index) => (
           <div
             key={index}
-            className="backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-5 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+            className="min-w-0 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl sm:rounded-3xl p-3 sm:p-5 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
           >
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <div className="flex justify-between items-start gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide sm:tracking-wider text-slate-400 break-words">
                   {item.title}
                 </p>
 
                 <h3
-                  className={`text-2xl font-bold mt-2 tracking-tight ${item.color}`}
+                  className={`text-lg sm:text-2xl font-bold mt-2 tracking-tight break-words ${item.color}`}
                 >
                   {item.value}
                 </h3>
               </div>
 
               <div
-                className={`h-10 w-10 rounded-2xl flex items-center justify-center ${item.bg} ${item.color}`}
+                className={`h-8 w-8 sm:h-10 sm:w-10 shrink-0 rounded-xl sm:rounded-2xl flex items-center justify-center ${item.bg} ${item.color}`}
               >
                 {item.icon}
               </div>
@@ -792,9 +734,9 @@ function SalesAnalytics() {
 
       {/* Top Plans Table */}
 
-      <div className="backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl overflow-hidden shadow-sm">
-        <div className="p-6 border-b border-slate-200/60 dark:border-slate-800/60">
-          <h3 className="font-bold text-lg text-slate-900 dark:text-white">
+      <div className="min-w-0 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm">
+        <div className="p-4 sm:p-6 border-b border-slate-200/60 dark:border-slate-800/60">
+          <h3 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white">
             {t.salesAnalyticsPage.topPlans}
           </h3>
 
@@ -807,7 +749,7 @@ function SalesAnalytics() {
 
         <div className="hidden sm:block overflow-x-auto">
           <table
-            className={`w-full text-sm ${
+            className={`w-full min-w-[600px] text-sm ${
               lang === "ar" ? "text-right" : "text-left"
             }`}
           >
@@ -887,41 +829,38 @@ function SalesAnalytics() {
 
         <div className="block sm:hidden divide-y divide-slate-200/40 dark:divide-slate-800/40">
           {topPlans.map((plan, index) => (
-            <div
-              key={index}
-              className="p-5 space-y-3 text-sm"
-            >
-              <div className="flex justify-between items-center">
-                <span className="text-xs text-slate-400 font-medium">
+            <div key={index} className="p-4 space-y-3 text-sm">
+              <div className="flex justify-between items-center gap-3">
+                <span className="text-xs text-slate-400 font-medium shrink-0">
                   {t.salesAnalyticsPage.plan}
                 </span>
 
-                <span className="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-700/60">
+                <span className="min-w-0 max-w-[65%] px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-700/60 text-end break-words">
                   {plan.displayName}
                 </span>
               </div>
 
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center gap-3">
                 <span className="text-xs text-slate-400 font-medium">
                   {t.salesAnalyticsPage.customers}
                 </span>
 
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
-                  {plan.customers}
+                  {plan.customers.toLocaleString()}
                 </span>
               </div>
 
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center gap-3">
                 <span className="text-xs text-slate-400 font-medium">
                   {t.salesAnalyticsPage.revenue}
                 </span>
 
                 <span className="font-bold text-indigo-500">
-                  ${plan.revenue}
+                  ${plan.revenue.toLocaleString()}
                 </span>
               </div>
 
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center gap-3">
                 <span className="text-xs text-slate-400 font-medium">
                   {t.salesAnalyticsPage.share}
                 </span>

@@ -2,10 +2,8 @@ import useTheme from "../../../hooks/useTheme";
 
 function SettingsOverview({
   user,
-
   phone,
   company,
-
   twoFA,
   profileCompletion,
   securityScore,
@@ -22,67 +20,69 @@ function SettingsOverview({
   const { t } = useTheme();
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5 min-w-0">
       {/* Quick Actions */}
       <div
-        className="p-5 rounded-3xl border"
+        className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl border min-w-0"
         style={{
           background: "var(--bg-card)",
           borderColor: "var(--border)",
         }}
       >
-        <p className="text-sm text-slate-500">{t.settingsPage.quickActions}</p>
+        <p className="text-sm text-slate-500">
+          {t.settingsPage.quickActions}
+        </p>
 
         <div className="mt-4 space-y-3">
           {!user?.avatar && (
             <button
               onClick={() => document.getElementById("avatarUpload")?.click()}
-              className="w-full flex items-center justify-between rounded-2xl border border-slate-200 dark:border-white/10 px-4 py-3 hover:border-indigo-500 hover:bg-indigo-500/5 transition"
+              className="w-full flex items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-white/10 px-3 sm:px-4 py-3 hover:border-indigo-500 hover:bg-indigo-500/5 transition text-start"
             >
-              <span className="text-sm font-medium">
+              <span className="text-sm font-medium min-w-0">
                 {t.settingsPage.uploadPhoto}
               </span>
 
-              <span className="text-red-500 font-bold">+20%</span>
+              <span className="text-red-500 font-bold shrink-0">+20%</span>
             </button>
           )}
 
           {!phone && (
             <button
               onClick={() => setActiveTab("profile")}
-              className="w-full flex items-center justify-between rounded-2xl border border-slate-200 dark:border-white/10 px-4 py-3 hover:border-indigo-500 hover:bg-indigo-500/5 transition"
+              className="w-full flex items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-white/10 px-3 sm:px-4 py-3 hover:border-indigo-500 hover:bg-indigo-500/5 transition text-start"
             >
-              <span className="text-sm font-medium">
+              <span className="text-sm font-medium min-w-0">
                 {t.settingsPage.addPhone}
               </span>
 
-              <span className="text-red-500 font-bold">+20%</span>
+              <span className="text-red-500 font-bold shrink-0">+20%</span>
             </button>
           )}
 
           {!twoFA && (
             <button
               onClick={() => setActiveTab("security")}
-              className="w-full flex items-center justify-between rounded-2xl border border-slate-200 dark:border-white/10 px-4 py-3 hover:border-indigo-500 hover:bg-indigo-500/5 transition"
+              className="w-full flex items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-white/10 px-3 sm:px-4 py-3 hover:border-indigo-500 hover:bg-indigo-500/5 transition text-start"
             >
-              <span className="text-sm font-medium">
+              <span className="text-sm font-medium min-w-0">
                 {t.settingsPage.enable2FA}
               </span>
 
-              <span className="text-red-500 font-bold">+20%</span>
+              <span className="text-red-500 font-bold shrink-0">+20%</span>
             </button>
           )}
 
           {!company && (
             <button
               onClick={() => setActiveTab("profile")}
-              className="w-full flex items-center justify-between rounded-2xl border border-slate-200 dark:border-white/10 px-4 py-3 hover:border-indigo-500 hover:bg-indigo-500/5 transition"
+              className="w-full flex items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-white/10 px-3 sm:px-4 py-3 hover:border-indigo-500 hover:bg-indigo-500/5 transition text-start"
             >
-              <span className="text-sm font-medium">
+              <span className="text-sm font-medium min-w-0">
                 {t.settingsPage.addCompany}
               </span>
 
-              <span className="text-amber-500 font-bold">
+              <span className="text-amber-500 font-bold shrink-0 text-xs">
                 {t.settingsPage.recommended}
               </span>
             </button>
@@ -104,7 +104,7 @@ function SettingsOverview({
 
       {/* Profile Completion */}
       <div
-        className="p-5 rounded-3xl border"
+        className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl border min-w-0"
         style={{
           background: "var(--bg-card)",
           borderColor: "var(--border)",
@@ -127,8 +127,8 @@ function SettingsOverview({
           />
         </div>
 
-        <div className="mt-5 flex items-center justify-between">
-          <div>
+        <div className="mt-5 flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <p className="font-semibold text-sm">
               {completedProfileTasks} / {profileTasks.length}{" "}
               {t.settingsPage.fieldsCompleted}
@@ -142,7 +142,10 @@ function SettingsOverview({
               .filter((task) => !task.done)
               .slice(0, 2)
               .map((task) => (
-                <div key={task.label} className="text-xs text-slate-500 mt-1">
+                <div
+                  key={task.label}
+                  className="text-xs text-slate-500 mt-1 break-words"
+                >
                   • {task.label}
                 </div>
               ))}
@@ -150,7 +153,7 @@ function SettingsOverview({
 
           <button
             onClick={() => setProfileModal(true)}
-            className="text-indigo-500 font-semibold text-sm hover:underline"
+            className="text-indigo-500 font-semibold text-sm hover:underline shrink-0"
           >
             {t.settingsPage.view}
           </button>
@@ -159,13 +162,15 @@ function SettingsOverview({
 
       {/* Security Score */}
       <div
-        className="p-5 rounded-3xl border"
+        className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl border min-w-0 md:col-span-2 xl:col-span-1"
         style={{
           background: "var(--bg-card)",
           borderColor: "var(--border)",
         }}
       >
-        <p className="text-sm text-slate-500">{t.settingsPage.securityScore}</p>
+        <p className="text-sm text-slate-500">
+          {t.settingsPage.securityScore}
+        </p>
 
         <h3 className="text-2xl font-black text-emerald-500 mt-2">
           {securityScore}%
@@ -180,8 +185,8 @@ function SettingsOverview({
           />
         </div>
 
-        <div className="mt-5 flex items-center justify-between">
-          <div>
+        <div className="mt-5 flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <p className="font-semibold text-sm">
               {completedSecurityTasks} / {securityTasks.length}{" "}
               {t.settingsPage.checks}
@@ -195,7 +200,10 @@ function SettingsOverview({
               .filter((task) => !task.done)
               .slice(0, 2)
               .map((task) => (
-                <div key={task.label} className="text-xs text-slate-500 mt-1">
+                <div
+                  key={task.label}
+                  className="text-xs text-slate-500 mt-1 break-words"
+                >
                   • {task.label}
                 </div>
               ))}
@@ -203,14 +211,14 @@ function SettingsOverview({
 
           <button
             onClick={() => setSecurityModal(true)}
-            className="text-emerald-500 font-semibold text-sm hover:underline"
+            className="text-emerald-500 font-semibold text-sm hover:underline shrink-0"
           >
             {t.settingsPage.view}
           </button>
         </div>
 
         <p
-          className={`mt-2 text-sm font-semibold ${
+          className={`mt-3 text-sm font-semibold ${
             securityScore >= 100
               ? "text-emerald-500"
               : securityScore >= 80

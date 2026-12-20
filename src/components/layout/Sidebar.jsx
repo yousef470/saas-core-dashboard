@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useContext } from "react";
 import useTheme from "../../hooks/useTheme";
 import useAuth from "../../hooks/useAuth";
-import useNavbar from "../../hooks/useNavbar"; 
+import useNavbar from "../../hooks/useNavbar";
 import { PermissionContext } from "../../context/permission-context";
 
 import {
@@ -27,7 +27,7 @@ import { motion } from "framer-motion";
 function Sidebar({ closeMenu }) {
   const { lang, t } = useTheme();
   const { user } = useAuth();
-  const { navbar } = useNavbar(); // استدعاء بيانات الـ Navbar واللوجو
+  const { navbar } = useNavbar();
   const { hasPermission } = useContext(PermissionContext);
   const location = useLocation();
 
@@ -138,33 +138,35 @@ function Sidebar({ closeMenu }) {
     }))
     .filter((group) => group.items.length > 0);
 
-  // استخراج النصوص والقيم ديناميكياً مع وضع Fallback افتراضي
   const logoText = navbar?.logoText || "S";
   const brandName = navbar?.brandName || "SaaS-Core";
-  const companyText = t?.landing?.navbar?.company || navbar?.company || t.premium;
+  const companyText =
+    t?.landing?.navbar?.company || navbar?.company || t.premium;
 
   return (
     <aside
-      className="w-64 h-full p-3 transition-all flex flex-col overflow-hidden flex-shrink-0"
+      className="w-64 max-w-[85vw] h-full min-h-0 p-3 transition-all flex flex-col overflow-hidden shrink-0"
       style={{
         background: "var(--bg-sidebar)",
         borderColor: "var(--border)",
       }}
     >
-      {/* Logo & Brand Name Dynamic Section */}
-      <div className="flex items-center justify-between mb-6 px-2 flex-shrink-0">
-        <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30 font-black text-base">
+      {/* Logo & Brand Name */}
+      <div className="flex items-center justify-between gap-2 mb-6 px-2 shrink-0">
+        <Link to="/" className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30 font-black text-base">
             <span>{logoText}</span>
           </div>
-          <div>
+
+          <div className="min-w-0">
             <h1
-              className="font-bold text-base leading-none"
+              className="font-bold text-base leading-none truncate"
               style={{ color: "var(--text-main)" }}
             >
               {brandName}
             </h1>
-            <p className="text-[9px] opacity-60 uppercase tracking-widest mt-0.5">
+
+            <p className="text-[9px] opacity-60 uppercase tracking-widest mt-0.5 truncate">
               {companyText}
             </p>
           </div>
@@ -174,15 +176,16 @@ function Sidebar({ closeMenu }) {
           <button
             type="button"
             onClick={closeMenu}
-            className="lg:hidden p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800"
+            aria-label={lang === "ar" ? "إغلاق القائمة" : "Close menu"}
+            className="lg:hidden w-9 h-9 shrink-0 flex items-center justify-center rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
           >
-            <span className="text-xl">×</span>
+            <span className="text-xl leading-none">×</span>
           </button>
         )}
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-5 overflow-y-auto overflow-x-hidden pe-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <nav className="flex-1 min-h-0 space-y-5 overflow-y-auto overflow-x-hidden pe-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {visibleMenuItems.map((group) => (
           <div key={group.section}>
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-2 px-2">
@@ -194,7 +197,12 @@ function Sidebar({ closeMenu }) {
                 const isActive = location.pathname === item.path;
 
                 return (
-                  <Link key={item.path} to={item.path} onClick={closeMenu}>
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={closeMenu}
+                    className="block min-w-0"
+                  >
                     <motion.div
                       whileHover={{
                         x: lang === "ar" ? -3 : 3,
@@ -202,7 +210,7 @@ function Sidebar({ closeMenu }) {
                       whileTap={{
                         scale: 0.98,
                       }}
-                      className={`group relative flex items-center justify-between px-3 py-2.5 rounded-xl transition-all overflow-hidden ${
+                      className={`group relative flex min-h-11 items-center justify-between gap-2 px-3 py-2.5 rounded-xl transition-all overflow-hidden ${
                         isActive
                           ? "text-white"
                           : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -215,23 +223,23 @@ function Sidebar({ closeMenu }) {
                         />
                       )}
 
-                      <div className="relative z-10 flex items-center gap-2.5">
+                      <div className="relative z-10 flex min-w-0 items-center gap-2.5">
                         <div
-                          className={`transition-transform group-hover:scale-110 ${
+                          className={`shrink-0 transition-transform group-hover:scale-110 ${
                             isActive ? "text-white" : ""
                           }`}
                         >
                           {item.icon}
                         </div>
 
-                        <span className="text-xs md:text-sm font-medium">
+                        <span className="min-w-0 text-xs md:text-sm font-medium break-words">
                           {item.name}
                         </span>
                       </div>
 
                       <ChevronRight
                         size={14}
-                        className={`relative z-10 transition-all ${
+                        className={`relative z-10 shrink-0 transition-all ${
                           lang === "ar" ? "rotate-180" : ""
                         } ${
                           isActive

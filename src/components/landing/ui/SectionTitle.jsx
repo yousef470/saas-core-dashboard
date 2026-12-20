@@ -9,24 +9,28 @@ export default function SectionTitle({
 
   return (
     <div
-      className="mx-auto mb-20 max-w-3xl text-center"
+      className="mx-auto mb-12 max-w-3xl text-center sm:mb-16 lg:mb-20"
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
       {badge && (
         <span
           className="
-            mb-6
+            mb-4
             inline-flex
             rounded-full
             border
             border-indigo-500/20
             bg-indigo-500/10
-            px-4
-            py-2
-            text-sm
+            px-3
+            py-1.5
+            text-xs
             font-medium
             text-indigo-600
             dark:text-indigo-300
+            sm:mb-6
+            sm:px-4
+            sm:py-2
+            sm:text-sm
           "
         >
           {badge}
@@ -35,10 +39,13 @@ export default function SectionTitle({
 
       <h2
         className="
-          text-5xl
+          break-words
+          text-3xl
           font-black
           leading-tight
           text-slate-900
+          sm:text-4xl
+          lg:text-5xl
           dark:text-white
         "
       >
@@ -47,10 +54,18 @@ export default function SectionTitle({
 
       <p
         className="
-          mt-6
-          text-lg
-          leading-8
+          mx-auto
+          mt-4
+          max-w-2xl
+          text-sm
+          leading-6
           text-slate-600
+          sm:mt-5
+          sm:text-base
+          sm:leading-7
+          lg:mt-6
+          lg:text-lg
+          lg:leading-8
           dark:text-slate-400
         "
       >

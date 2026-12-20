@@ -16,7 +16,7 @@ function KanbanAssigneeSelect({
       : "Unassigned";
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 min-w-0 w-full">
       <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
         {label}
       </label>
@@ -26,9 +26,9 @@ function KanbanAssigneeSelect({
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         className="
-          w-full
+          w-full min-w-0
           h-11
-          px-4
+          px-3 sm:px-4
           rounded-xl
           bg-slate-50
           dark:bg-slate-800

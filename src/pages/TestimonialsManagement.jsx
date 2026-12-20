@@ -46,6 +46,7 @@ export default function TestimonialsManagement() {
   };
 
   const activeCount = testimonials.filter((item) => item.enabled).length;
+
   const avgRating =
     testimonials.length > 0
       ? (
@@ -57,106 +58,125 @@ export default function TestimonialsManagement() {
       : "0.0";
 
   return (
-    <div className=" text-slate-900 dark:text-white">
+    <div className="w-full min-w-0 overflow-x-hidden text-slate-900 dark:text-white">
+      <div className="space-y-5 sm:space-y-8">
+        {/* Header */}
+        <div className="flex min-w-0 flex-col gap-4 border-b border-slate-200 pb-5 dark:border-white/10 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <h1 className="break-words text-2xl font-bold sm:text-3xl">
+              {t.testimonialsManagement?.title || "Testimonials"}
+            </h1>
 
-      <div className="space-y-8">
-      {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-            {t.testimonialsManagement?.title || "Testimonials"}
-          </h1>
-          <p className="mt-2 text-slate-500 dark:text-slate-400">
-            {t.testimonialsManagement?.subtitle || "Manage customer reviews and feedback."}
-          </p>
-        </div>
+            <p className="mt-2 break-words text-xs leading-6 text-slate-500 dark:text-slate-400 sm:text-sm">
+              {t.testimonialsManagement?.subtitle ||
+                "Manage customer reviews and feedback."}
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          {resetTestimonials && (
+          <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:w-auto lg:flex lg:flex-wrap lg:items-center lg:gap-3">
+            {resetTestimonials && (
+              <button
+                onClick={resetTestimonials}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:bg-[#111827] dark:text-slate-300 lg:w-auto"
+              >
+                <RotateCcw size={16} className="shrink-0" />
+                {t.testimonialsManagement?.reset || "Reset"}
+              </button>
+            )}
+
             <button
-              onClick={resetTestimonials}
-              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:bg-[#111827] dark:text-slate-300"
+              onClick={handleOpenAdd}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-500 lg:w-auto"
             >
-              <RotateCcw size={16} />
-              {t.testimonialsManagement?.reset || "Reset"}
+              <Plus size={18} className="shrink-0" />
+              {t.testimonialsManagement?.addTestimonial || "Add Testimonial"}
             </button>
-          )}
 
-          <button
-            onClick={handleOpenAdd}
-            className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-500"
-          >
-            <Plus size={18} />
-            {t.testimonialsManagement?.addTestimonial || "Add Testimonial"}
-          </button>
-
-          {saveTestimonials && (
-            <button
-              onClick={saveTestimonials}
-              className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-5 py-2.5 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-400"
-            >
-              <Save size={18} />
-              {t.testimonialsManagement?.save || "Save Changes"}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Overview Stats */}
-      <div className="grid gap-5 md:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-[#111827]">
-          <div className="mb-4 flex items-center gap-3">
-            <Users className="text-indigo-400" />
-            <span className="text-slate-500 dark:text-slate-400">
-              {t.testimonialsManagement?.totalReviews || "Total Reviews"}
-            </span>
+            {saveTestimonials && (
+              <button
+                onClick={saveTestimonials}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-5 py-3 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-400 lg:w-auto"
+              >
+                <Save size={18} className="shrink-0" />
+                {t.testimonialsManagement?.save || "Save Changes"}
+              </button>
+            )}
           </div>
-          <h2 className="text-3xl font-bold">{testimonials.length}</h2>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-[#111827]">
-          <div className="mb-4 flex items-center gap-3">
-            <Star className="text-yellow-400" />
-            <span className="text-slate-500 dark:text-slate-400">
-              {t.testimonialsManagement?.avgRating || "Average Rating"}
-            </span>
+        {/* Overview Stats */}
+        <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+          {/* Total Reviews */}
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-[#111827] sm:p-6">
+            <div className="mb-3 flex min-w-0 items-center gap-2 sm:mb-4 sm:gap-3">
+              <Users className="h-5 w-5 shrink-0 text-indigo-400" />
+              <span className="min-w-0 break-words text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+                {t.testimonialsManagement?.totalReviews || "Total Reviews"}
+              </span>
+            </div>
+
+            <h2 className="text-2xl font-bold sm:text-3xl">
+              {testimonials.length}
+            </h2>
           </div>
-          <h2 className="text-3xl font-bold">
-            {avgRating} <span className="text-lg text-slate-500">/ 5.0</span>
-          </h2>
-        </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-[#111827]">
-          <div className="mb-4 flex items-center gap-3">
-            <MessageSquareQuote className="text-emerald-400" />
-            <span className="text-slate-500 dark:text-slate-400">
-              {t.testimonialsManagement?.activeStatus || "Active Testimonials"}
-            </span>
+          {/* Average Rating */}
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-[#111827] sm:p-6">
+            <div className="mb-3 flex min-w-0 items-center gap-2 sm:mb-4 sm:gap-3">
+              <Star className="h-5 w-5 shrink-0 text-yellow-400" />
+              <span className="min-w-0 break-words text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+                {t.testimonialsManagement?.avgRating || "Average Rating"}
+              </span>
+            </div>
+
+            <h2 className="text-2xl font-bold sm:text-3xl">
+              {avgRating}{" "}
+              <span className="text-base text-slate-500 sm:text-lg">/ 5.0</span>
+            </h2>
           </div>
-          <h2 className="text-3xl font-bold text-emerald-400">{activeCount}</h2>
-        </div>
-      </div>
 
-      {/* Testimonials Grid View */}
-      {testimonials.length > 0 ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {testimonials.map((testimonial) => (
-            <TestimonialCard
-              key={testimonial.id}
-              testimonial={testimonial}
-              onEdit={handleOpenEdit}
+          {/* Active Testimonials */}
+          <div className="col-span-2 min-w-0 rounded-2xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-[#111827] sm:p-6 lg:col-span-1">
+            <div className="mb-3 flex min-w-0 items-center gap-2 sm:mb-4 sm:gap-3">
+              <MessageSquareQuote className="h-5 w-5 shrink-0 text-emerald-400" />
+              <span className="min-w-0 break-words text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+                {t.testimonialsManagement?.activeStatus || "Active Testimonials"}
+              </span>
+            </div>
+
+            <h2 className="text-2xl font-bold text-emerald-400 sm:text-3xl">
+              {activeCount}
+            </h2>
+          </div>
+        </div>
+
+        {/* Testimonials Grid */}
+        {testimonials.length > 0 ? (
+          <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {testimonials.map((testimonial) => (
+              <div key={testimonial.id} className="min-w-0">
+                <TestimonialCard
+                  testimonial={testimonial}
+                  onEdit={handleOpenEdit}
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-6 text-center dark:border-white/10 dark:bg-[#111827]/50 sm:rounded-3xl sm:p-12">
+            <MessageSquareQuote
+              size={40}
+              className="mb-3 text-slate-400 sm:h-12 sm:w-12"
             />
-          ))}
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-slate-50/50 p-12 text-center dark:border-white/10 dark:bg-[#111827]/50">
-          <MessageSquareQuote size={48} className="mb-3 text-slate-400" />
-          <p className="text-slate-500 dark:text-slate-400">
-            {t.testimonialsManagement?.noTestimonials || "No testimonials added yet."}
-          </p>
-        </div>
-      )}
-</div>
+
+            <p className="max-w-sm break-words text-sm leading-6 text-slate-500 dark:text-slate-400">
+              {t.testimonialsManagement?.noTestimonials ||
+                "No testimonials added yet."}
+            </p>
+          </div>
+        )}
+      </div>
+
       {/* Create / Edit Modal */}
       <TestimonialModal
         isOpen={isModalOpen}

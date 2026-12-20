@@ -1241,6 +1241,8 @@ const ar = {
     addNewUser: "إضافة مستخدم جديد",
     editUser: "تعديل المستخدم",
     deleteUser: "حذف المستخدم",
+    deleteUserConfirmation: "هل أنت متأكد أنك تريد حذف المستخدم",
+deleteUserWarning: "لا يمكن التراجع عن هذا الإجراء. سيتم حذف المستخدم والبيانات المرتبطة به نهائيًا.",
     payrollConfiguration: "إدارة الراتب",
 
     allRoles: "كل الأدوار",

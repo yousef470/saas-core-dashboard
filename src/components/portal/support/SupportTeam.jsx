@@ -12,10 +12,11 @@ function SupportTeam({
   return (
     <section
       className="
+        min-w-0
         rounded-3xl
         border
         border-slate-200/70
-        p-5
+        p-4
         dark:border-slate-800
         sm:p-6
       "
@@ -28,11 +29,13 @@ function SupportTeam({
       <div
         className="
           flex
+          min-w-0
           flex-col
-          gap-4
+          gap-3
           sm:flex-row
           sm:items-center
           sm:justify-between
+          sm:gap-4
         "
       >
         <div
@@ -46,48 +49,49 @@ function SupportTeam({
           <div
             className="
               flex
-              h-11
-              w-11
+              h-10
+              w-10
               shrink-0
               items-center
               justify-center
               rounded-xl
               bg-slate-100
               dark:bg-slate-800
+              sm:h-11
+              sm:w-11
             "
           >
             <Headphones
               size={20}
               style={{
-                color:
-                  "var(--primary-color)",
+                color: "var(--primary-color)",
               }}
             />
           </div>
 
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h2
               className="
-                text-lg
+                text-base
                 font-bold
+                sm:text-lg
               "
               style={{
-                color:
-                  "var(--text-main)",
+                color: "var(--text-main)",
               }}
             >
-              {isArabic
-                ? "فريق الدعم"
-                : "Support Team"}
+              {isArabic ? "فريق الدعم" : "Support Team"}
             </h2>
 
             <p
               className="
                 mt-1
-                text-sm
+                max-w-2xl
+                text-xs
                 leading-6
                 text-slate-500
                 dark:text-slate-400
+                sm:text-sm
               "
             >
               {isArabic
@@ -101,6 +105,7 @@ function SupportTeam({
           className="
             inline-flex
             w-fit
+            shrink-0
             items-center
             gap-2
             rounded-xl
@@ -116,9 +121,7 @@ function SupportTeam({
         >
           <Users size={15} />
 
-          <span>
-            {supportTeam.length}
-          </span>
+          <span>{supportTeam.length}</span>
 
           <span>
             {isArabic
@@ -138,10 +141,12 @@ function SupportTeam({
             border
             border-dashed
             border-slate-200
-            px-5
-            py-10
+            px-4
+            py-8
             text-center
             dark:border-slate-700
+            sm:px-5
+            sm:py-10
           "
         >
           <div
@@ -173,8 +178,7 @@ function SupportTeam({
               font-semibold
             "
             style={{
-              color:
-                "var(--text-main)",
+              color: "var(--text-main)",
             }}
           >
             {isArabic
@@ -186,6 +190,7 @@ function SupportTeam({
             className="
               mt-1
               text-xs
+              leading-5
               text-slate-500
               dark:text-slate-400
             "
@@ -198,40 +203,32 @@ function SupportTeam({
       ) : (
         <div
           className="
-            mt-5
+            mt-4
             grid
+            min-w-0
             grid-cols-1
-            gap-4
-            md:grid-cols-2
-            xl:grid-cols-3
-            2xl:grid-cols-4
+            gap-3
+            sm:mt-5
+            sm:grid-cols-2
+            sm:gap-4
+            2xl:grid-cols-3
           "
         >
-          {supportTeam.map(
-            (employee) => (
-              <SupportTeamCard
-                key={employee.id}
-                employee={employee}
-                isArabic={isArabic}
-                unreadCount={getUnreadCount(
-                  employee.id,
-                )}
-                isSelected={
-                  String(
-                    selectedEmployeeId,
-                  ) ===
-                  String(
-                    employee.id,
-                  )
-                }
-                onClick={() =>
-                  onSelectEmployee(
-                    employee.id,
-                  )
-                }
-              />
-            ),
-          )}
+          {supportTeam.map((employee) => (
+            <SupportTeamCard
+              key={employee.id}
+              employee={employee}
+              isArabic={isArabic}
+              unreadCount={getUnreadCount(employee.id)}
+              isSelected={
+                String(selectedEmployeeId) ===
+                String(employee.id)
+              }
+              onClick={() =>
+                onSelectEmployee(employee.id)
+              }
+            />
+          ))}
         </div>
       )}
     </section>

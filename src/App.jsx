@@ -1,6 +1,6 @@
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
+
 import DashboardLayout from "./components/layout/DashboardLayout";
 import { CheckoutProvider } from "./context/CheckoutProvider";
 import PermissionProvider from "./context/PermissionProvider";
@@ -24,7 +24,8 @@ import CTAManagement from "./pages/CTAManagement";
 import FooterManagement from "./pages/FooterManagement";
 import LandingCustomizer from "./pages/LandingCustomizer";
 
-// Demo
+// Demo Guide
+import DemoGuide from "./pages/DemoGuide";
 
 // Auth
 import Auth from "./pages/Auth";
@@ -85,6 +86,8 @@ function App() {
               {/* Landing */}
               <Route path="/" element={<Landing />} />
 
+              {/* Demo Guide */}
+              <Route path="/demo-guide" element={<DemoGuide />} />
 
               {/* Admin Dashboard */}
               <Route

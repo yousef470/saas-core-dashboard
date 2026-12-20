@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   LayoutTemplate,
@@ -124,19 +123,20 @@ export default function LandingCustomizer() {
     visibility[active?.id] ?? true;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 p-4 md:p-8">
+    <div className="mx-auto w-full max-w-7xl min-w-0 space-y-5 overflow-x-hidden p-3 sm:space-y-6 sm:p-4 md:space-y-8 md:p-8">
 
       {/* Header */}
       <div
         className="
-          relative overflow-hidden rounded-3xl
+          relative min-w-0 overflow-hidden rounded-2xl
           border border-slate-200
           bg-white
-          p-6 shadow-sm
+          p-4 shadow-sm
           transition-colors
           dark:border-white/10
           dark:bg-[#111827]
-          sm:p-8
+          sm:rounded-3xl sm:p-6
+          md:p-8
         "
       >
         {/* Decorative background */}
@@ -144,9 +144,10 @@ export default function LandingCustomizer() {
           className="
             pointer-events-none absolute
             -right-10 -top-10
-            h-60 w-60 rounded-full
+            h-40 w-40 rounded-full
             bg-indigo-500/10
             blur-3xl
+            sm:h-60 sm:w-60
             dark:bg-indigo-500/10
           "
         />
@@ -155,23 +156,26 @@ export default function LandingCustomizer() {
           className="
             pointer-events-none absolute
             -bottom-10 -left-10
-            h-60 w-60 rounded-full
+            h-40 w-40 rounded-full
             bg-violet-500/10
             blur-3xl
+            sm:h-60 sm:w-60
             dark:bg-violet-500/10
           "
         />
 
         <div
           className="
-            relative z-10 flex flex-col gap-4
-            sm:flex-row sm:items-center sm:justify-between
+            relative z-10 flex min-w-0
+            flex-col gap-4
+            sm:flex-row sm:items-center
+            sm:justify-between
           "
         >
-          <div>
+          <div className="min-w-0">
             <div
               className="
-                inline-flex items-center gap-2
+                inline-flex max-w-full items-center gap-2
                 rounded-full
                 border border-indigo-200
                 bg-indigo-50
@@ -186,19 +190,23 @@ export default function LandingCustomizer() {
             >
               <Sparkles
                 size={14}
-                className="animate-pulse"
+                className="shrink-0 animate-pulse"
               />
 
-              {management.pageBuilder || "Page Builder"}
+              <span className="truncate">
+                {management.pageBuilder || "Page Builder"}
+              </span>
             </div>
 
             <h1
               className="
-                mt-3 text-3xl font-black
+                mt-3 break-words
+                text-2xl font-black
                 tracking-tight
                 text-slate-900
                 dark:text-white
-                sm:text-4xl
+                sm:text-3xl
+                md:text-4xl
               "
             >
               {management.title || "Landing Customizer"}
@@ -207,9 +215,12 @@ export default function LandingCustomizer() {
             <p
               className="
                 mt-2 max-w-2xl
-                text-sm text-slate-500
+                break-words
+                text-xs leading-6
+                text-slate-500
                 dark:text-slate-300
-                sm:text-base
+                sm:text-sm
+                md:text-base
               "
             >
               {management.description ||
@@ -219,36 +230,39 @@ export default function LandingCustomizer() {
 
           <div
             className="
-              flex items-center gap-2
+              flex w-fit max-w-full shrink-0
+              items-center gap-2
               self-start rounded-2xl
               border border-slate-200
               bg-slate-50
-              px-4 py-2.5
+              px-3 py-2
               backdrop-blur-md
               dark:border-white/10
               dark:bg-white/5
               sm:self-auto
+              sm:px-4 sm:py-2.5
             "
           >
             <Layers
-              className="text-indigo-500 dark:text-indigo-400"
+              className="shrink-0 text-indigo-500 dark:text-indigo-400"
               size={20}
             />
 
-            <div className="text-xs">
+            <div className="min-w-0 text-xs">
               <p
                 className="
+                  whitespace-nowrap
                   font-medium
                   text-slate-500
                   dark:text-slate-400
                 "
               >
-                {management.totalSections ||
-                  "Total Sections"}
+                {management.totalSections || "Total Sections"}
               </p>
 
               <p
                 className="
+                  whitespace-nowrap
                   font-bold
                   text-slate-900
                   dark:text-white
@@ -263,28 +277,34 @@ export default function LandingCustomizer() {
       </div>
 
       {/* Main Builder */}
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-4 sm:space-y-6">
 
         {/* Navigation */}
         <div
           className="
-            sticky top-4 z-30
+            sticky top-2 z-30
+            min-w-0 overflow-hidden
             rounded-2xl
             border border-slate-200/80
             bg-white/90
-            p-2
+            p-1.5
             shadow-xl shadow-slate-200/30
             backdrop-blur-xl
             dark:border-white/10
             dark:bg-[#0f1117]/90
             dark:shadow-none
+            sm:top-4 sm:p-2
           "
         >
           <div
             className="
-              flex gap-2 overflow-x-auto
-              p-1 hide-scrollbar
+              flex min-w-0 gap-1.5
+              overflow-x-auto overflow-y-hidden
+              p-1
               scroll-smooth
+              overscroll-x-contain
+              hide-scrollbar
+              sm:gap-2
             "
           >
             {sections.map((section) => {
@@ -299,16 +319,19 @@ export default function LandingCustomizer() {
               return (
                 <button
                   key={section.id}
+                  type="button"
                   onClick={() =>
                     setActiveSection(section.id)
                   }
                   className={`
                     group relative flex shrink-0
-                    items-center gap-2.5
-                    rounded-xl px-4 py-2.5
+                    items-center gap-2
+                    rounded-xl
+                    px-3 py-2.5
                     text-xs font-semibold
                     transition-all duration-300
-                    md:text-sm
+                    sm:gap-2.5 sm:px-4
+                    sm:text-sm
 
                     ${
                       isActive
@@ -318,9 +341,9 @@ export default function LandingCustomizer() {
                   `}
                 >
                   <Icon
-                    size={18}
+                    size={17}
                     className={`
-                      transition-transform
+                      shrink-0 transition-transform
                       duration-300
                       group-hover:scale-110
 
@@ -332,11 +355,13 @@ export default function LandingCustomizer() {
                     `}
                   />
 
-                  <span>{section.name}</span>
+                  <span className="whitespace-nowrap">
+                    {section.name}
+                  </span>
 
                   <span
                     className={`
-                      h-2 w-2 rounded-full
+                      h-2 w-2 shrink-0 rounded-full
                       transition-all duration-300
 
                       ${
@@ -347,10 +372,8 @@ export default function LandingCustomizer() {
                     `}
                     title={
                       isVisible
-                        ? management.visible ||
-                          "Visible"
-                        : management.hiddenStatus ||
-                          "Hidden"
+                        ? management.visible || "Visible"
+                        : management.hiddenStatus || "Hidden"
                     }
                   />
                 </button>
@@ -363,46 +386,50 @@ export default function LandingCustomizer() {
         {active && (
           <div
             className="
-              flex flex-col gap-4
+              flex min-w-0 flex-col gap-4
               rounded-2xl
               border border-slate-200/80
               bg-slate-50/70
-              p-5
+              p-3
               shadow-sm
               transition-all
               dark:border-white/10
               dark:bg-white/[0.02]
-              sm:flex-row
-              sm:items-center
-              sm:justify-between
+              sm:p-5
+              md:flex-row
+              md:items-center
+              md:justify-between
             "
           >
-            <div className="flex items-center gap-4">
+            <div className="flex min-w-0 items-start gap-3 sm:gap-4">
 
               <div
                 className="
-                  flex h-12 w-12 shrink-0
+                  flex h-10 w-10 shrink-0
                   items-center justify-center
-                  rounded-2xl
+                  rounded-xl
                   bg-indigo-500/10
                   text-indigo-600
                   shadow-inner
                   dark:bg-indigo-500/20
                   dark:text-indigo-400
+                  sm:h-12 sm:w-12 sm:rounded-2xl
                 "
               >
                 {active.icon && (
-                  <active.icon size={24} />
+                  <active.icon size={22} />
                 )}
               </div>
 
-              <div>
-                <div className="flex items-center gap-2.5">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
                   <h2
                     className="
-                      text-lg font-bold
+                      break-words
+                      text-base font-bold
                       text-slate-900
                       dark:text-white
+                      sm:text-lg
                     "
                   >
                     {active.name}{" "}
@@ -412,9 +439,10 @@ export default function LandingCustomizer() {
                   <span
                     className={`
                       rounded-full
-                      px-2.5 py-0.5
-                      text-xs font-bold
+                      px-2 py-0.5
+                      text-[10px] font-bold
                       uppercase tracking-wide
+                      sm:px-2.5 sm:text-xs
 
                       ${
                         isCurrentVisible
@@ -424,18 +452,18 @@ export default function LandingCustomizer() {
                     `}
                   >
                     {isCurrentVisible
-                      ? management.activeOnPage ||
-                        "Active on Page"
-                      : management.hidden ||
-                        "Hidden"}
+                      ? management.activeOnPage || "Active on Page"
+                      : management.hidden || "Hidden"}
                   </span>
                 </div>
 
                 <p
                   className="
-                    mt-0.5 text-xs
+                    mt-1 break-words
+                    text-xs leading-5
                     text-slate-500
                     dark:text-slate-400
+                    sm:text-sm
                   "
                 >
                   {management.visibilityDescription ||
@@ -445,19 +473,21 @@ export default function LandingCustomizer() {
             </div>
 
             <button
+              type="button"
               onClick={() =>
                 toggleSection(active.id)
               }
               className={`
-                flex items-center
-                justify-center gap-2
+                flex w-full shrink-0
+                items-center justify-center gap-2
                 rounded-xl
-                px-5 py-2.5
-                text-sm font-bold
+                px-4 py-2.5
+                text-xs font-bold
                 shadow-sm
                 transition-all duration-200
                 hover:scale-[1.02]
                 active:scale-[0.98]
+                sm:w-auto sm:px-5 sm:text-sm
 
                 ${
                   isCurrentVisible
@@ -468,15 +498,13 @@ export default function LandingCustomizer() {
             >
               {isCurrentVisible ? (
                 <>
-                  <EyeOff size={18} />
-                  {management.hideSection ||
-                    "Hide Section"}
+                  <EyeOff size={17} className="shrink-0" />
+                  {management.hideSection || "Hide Section"}
                 </>
               ) : (
                 <>
-                  <Eye size={18} />
-                  {management.showSection ||
-                    "Show Section"}
+                  <Eye size={17} className="shrink-0" />
+                  {management.showSection || "Show Section"}
                 </>
               )}
             </button>
@@ -486,16 +514,21 @@ export default function LandingCustomizer() {
         {/* Editor */}
         <div
           className="
-            relative min-h-[420px]
-            rounded-3xl
+            relative min-h-[350px]
+            min-w-0 max-w-full
+            overflow-hidden
+            rounded-2xl
             border border-slate-200/80
             bg-white
-            p-6
+            p-3
             shadow-sm
             transition-all
             dark:border-white/10
             dark:bg-[#0f1117]/50
-            sm:p-8
+            sm:min-h-[420px]
+            sm:rounded-3xl
+            sm:p-5
+            md:p-8
           "
         >
           {ActiveComponent ? (
@@ -506,14 +539,15 @@ export default function LandingCustomizer() {
                 flex flex-col
                 items-center
                 justify-center
-                py-24 text-center
+                py-16 text-center
+                sm:py-24
               "
             >
               <div
                 className="
-                  mb-4 flex h-20 w-20
+                  mb-4 flex h-16 w-16
                   items-center justify-center
-                  rounded-3xl
+                  rounded-2xl
                   border border-dashed
                   border-slate-300
                   bg-slate-50
@@ -521,19 +555,22 @@ export default function LandingCustomizer() {
                   dark:border-white/15
                   dark:bg-white/5
                   dark:text-slate-500
+                  sm:h-20 sm:w-20 sm:rounded-3xl
                 "
               >
                 <Construction
-                  size={40}
+                  size={34}
                   className="text-amber-500"
                 />
               </div>
 
               <h2
                 className="
-                  text-2xl font-bold
+                  break-words
+                  text-xl font-bold
                   text-slate-900
                   dark:text-white
+                  sm:text-2xl
                 "
               >
                 {active?.name}{" "}
@@ -543,9 +580,10 @@ export default function LandingCustomizer() {
               <p
                 className="
                   mt-2 max-w-md
-                  text-sm
+                  text-xs leading-6
                   text-slate-500
                   dark:text-slate-400
+                  sm:text-sm
                 "
               >
                 {management.underDevelopment ||
@@ -558,4 +596,3 @@ export default function LandingCustomizer() {
     </div>
   );
 }
-

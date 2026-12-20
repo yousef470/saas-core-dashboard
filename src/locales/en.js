@@ -1250,6 +1250,8 @@ monthlyRevenueSubtitle:
     addNewUser: "Add New User",
     editUser: "Edit User",
     deleteUser: "Delete User",
+    deleteUserConfirmation: "Are you sure you want to delete",
+deleteUserWarning: "This action cannot be undone. The user and their associated data will be permanently deleted.",
     payrollConfiguration: "Payroll Configuration",
     allRoles: "All Roles",
     allStatus: "All Status",

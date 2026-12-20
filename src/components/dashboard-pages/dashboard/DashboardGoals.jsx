@@ -1,17 +1,17 @@
 import { TrendingUp } from "lucide-react";
 
 const GoalBar = ({ title, current, target, percent, color }) => (
-  <div>
-    <div className="flex justify-between items-center mb-1">
-      <div>
-        <p className="text-sm font-medium">{title}</p>
+  <div className="min-w-0">
+    <div className="flex flex-wrap justify-between items-start gap-2 mb-2">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium break-words">{title}</p>
 
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-500 break-words mt-0.5">
           {current} / {target}
         </p>
       </div>
 
-      <span className="text-sm font-bold">{percent}%</span>
+      <span className="text-sm font-bold shrink-0">{percent}%</span>
     </div>
 
     <div
@@ -44,27 +44,27 @@ function DashboardGoals({
 }) {
   return (
     <div
-      className="p-5 sm:p-6 rounded-2xl sm:rounded-3xl border backdrop-blur-xl"
+      className="w-full min-w-0 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border backdrop-blur-xl"
       style={{
         background: "var(--bg-card)",
         borderColor: "var(--border)",
       }}
     >
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="flex items-start justify-between gap-3 mb-6">
+        <div className="min-w-0">
           <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
             {t.dashboardPage.goals}
           </h2>
 
           <p
-            className="text-xs mt-0.5"
+            className="text-xs mt-0.5 leading-relaxed"
             style={{ color: "var(--text-muted)" }}
           >
             {t.dashboardPage.goalsSubtitle}
           </p>
         </div>
 
-        <TrendingUp className="text-indigo-400 w-5 h-5" />
+        <TrendingUp className="text-indigo-400 w-5 h-5 shrink-0 mt-1" />
       </div>
 
       <div className="space-y-5">

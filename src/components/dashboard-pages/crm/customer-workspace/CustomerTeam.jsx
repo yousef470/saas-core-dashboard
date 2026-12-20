@@ -1,4 +1,11 @@
-import { useMemo, useState, useContext } from "react";
+import {
+  useMemo,
+  useState,
+  useContext,
+  useEffect,
+  useRef,
+} from "react";
+
 import {
   Users,
   UserCheck,
@@ -9,11 +16,309 @@ import {
   Crown,
   UserPlus,
   CheckCircle2,
+  ChevronDown,
+  Search,
+  Check,
 } from "lucide-react";
 
 import { PermissionContext } from "../../../../context/permission-context";
 import { getRoles } from "../../../../services/roleService";
 import { updateCustomerAssignment } from "../../../../services/crmService";
+
+function CustomDropdown({
+  value,
+  options,
+  onChange,
+  placeholder,
+  lang,
+  icon: Icon,
+  ariaLabel,
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const dropdownRef = useRef(null);
+  const searchInputRef = useRef(null);
+
+  const isArabic = lang === "ar";
+
+  const selectedOption = options.find(
+    (option) => String(option.value) === String(value),
+  );
+
+  const filteredOptions = options.filter((option) =>
+    option.label.toLowerCase().includes(search.toLowerCase()),
+  );
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target)
+      ) {
+        setIsOpen(false);
+        setSearch("");
+      }
+    };
+
+    document.addEventListener("pointerdown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("pointerdown", handleClickOutside);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      const timeout = setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 100);
+
+      return () => clearTimeout(timeout);
+    }
+  }, [isOpen]);
+
+  const handleSelect = (option) => {
+    onChange(option.value);
+    setIsOpen(false);
+    setSearch("");
+  };
+
+  return (
+    <div
+      ref={dropdownRef}
+      className={`relative w-full min-w-0 ${isOpen ? "z-50" : "z-0"}`}
+    >
+      <button
+        type="button"
+        onClick={() => setIsOpen((current) => !current)}
+        aria-label={ariaLabel}
+        aria-expanded={isOpen}
+        className="
+          w-full
+          min-h-11
+          flex
+          items-center
+          gap-3
+          px-3.5
+          rounded-xl
+          border
+          border-slate-200
+          dark:border-slate-700
+          bg-white
+          dark:bg-slate-900
+          text-slate-900
+          dark:text-white
+          text-xs
+          text-start
+          outline-none
+          transition-all
+          duration-200
+          hover:border-indigo-300
+          dark:hover:border-indigo-500/50
+          focus:border-indigo-500
+          focus:ring-2
+          focus:ring-indigo-500/20
+        "
+      >
+        {Icon && (
+          <span
+            className="
+              w-7 h-7
+              rounded-lg
+              bg-indigo-50
+              dark:bg-indigo-500/10
+              flex
+              items-center
+              justify-center
+              shrink-0
+            "
+          >
+            <Icon
+              size={14}
+              className="text-indigo-600 dark:text-indigo-400"
+            />
+          </span>
+        )}
+
+        <span className="flex-1 min-w-0">
+          <span
+            className={`
+              block
+              truncate
+              ${
+                selectedOption
+                  ? "text-slate-700 dark:text-slate-200 font-medium"
+                  : "text-slate-400 dark:text-slate-500"
+              }
+            `}
+          >
+            {selectedOption?.label || placeholder}
+          </span>
+        </span>
+
+        <ChevronDown
+          size={16}
+          className={`
+            text-slate-400
+            dark:text-slate-500
+            shrink-0
+            transition-transform
+            duration-200
+            ${isOpen ? "rotate-180 text-indigo-500" : ""}
+          `}
+        />
+      </button>
+
+      {isOpen && (
+        <div
+          className="
+            absolute
+            top-full
+            left-0
+            right-0
+            mt-2
+            p-2
+            rounded-2xl
+            border
+            border-slate-200
+            dark:border-slate-700
+            bg-white
+            dark:bg-slate-900
+            shadow-xl
+            shadow-slate-900/10
+            dark:shadow-black/30
+            z-50
+          "
+        >
+          <div className="relative mb-2">
+            <Search
+              size={15}
+              className={`
+                absolute
+                top-1/2
+                -translate-y-1/2
+                text-slate-400
+                dark:text-slate-500
+                ${isArabic ? "right-3" : "left-3"}
+              `}
+            />
+
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  setIsOpen(false);
+                  setSearch("");
+                }
+              }}
+              placeholder={
+                isArabic ? "البحث..." : "Search..."
+              }
+              dir={isArabic ? "rtl" : "ltr"}
+              className={`
+                w-full
+                h-10
+                rounded-xl
+                border
+                border-slate-200
+                dark:border-slate-700
+                bg-slate-50
+                dark:bg-slate-800
+                text-xs
+                text-slate-700
+                dark:text-slate-200
+                placeholder:text-slate-400
+                dark:placeholder:text-slate-500
+                outline-none
+                focus:border-indigo-500
+                focus:ring-2
+                focus:ring-indigo-500/10
+                transition
+                ${isArabic ? "pr-9 pl-3" : "pl-9 pr-3"}
+              `}
+            />
+          </div>
+
+          <div className="max-h-56 overflow-y-auto space-y-1">
+            {filteredOptions.length > 0 ? (
+              filteredOptions.map((option) => {
+                const isSelected =
+                  String(option.value) === String(value);
+
+                return (
+                  <button
+                    key={String(option.value)}
+                    type="button"
+                    onClick={() => handleSelect(option)}
+                    className={`
+                      w-full
+                      min-h-10
+                      flex
+                      items-center
+                      gap-2
+                      px-3
+                      py-2
+                      rounded-xl
+                      text-xs
+                      text-start
+                      transition-colors
+                      duration-150
+                      ${
+                        isSelected
+                          ? `
+                            bg-indigo-50
+                            dark:bg-indigo-500/10
+                            text-indigo-700
+                            dark:text-indigo-300
+                            font-semibold
+                          `
+                          : `
+                            text-slate-600
+                            dark:text-slate-300
+                            hover:bg-slate-50
+                            dark:hover:bg-slate-800
+                          `
+                      }
+                    `}
+                  >
+                    <span className="flex-1 min-w-0 break-words">
+                      {option.label}
+                    </span>
+
+                    {isSelected && (
+                      <Check
+                        size={15}
+                        className="text-indigo-600 dark:text-indigo-400 shrink-0"
+                      />
+                    )}
+                  </button>
+                );
+              })
+            ) : (
+              <div
+                className="
+                  py-6
+                  text-center
+                  text-xs
+                  text-slate-400
+                  dark:text-slate-500
+                "
+              >
+                {isArabic
+                  ? "لا توجد نتائج"
+                  : "No results found"}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function CustomerTeam({
   customer,
@@ -92,8 +397,6 @@ export default function CustomerTeam({
   const handleToggleEmployee = (employeeId) => {
     setAssignedEmployeeIds((current) => {
       if (current.includes(employeeId)) {
-        // Primary employee cannot be removed
-        // while still selected as primary.
         if (String(employeeId) === String(primaryEmployeeId)) {
           return current;
         }
@@ -127,8 +430,6 @@ export default function CustomerTeam({
         ? [...assignedEmployeeIds]
         : [];
 
-      // Primary employee must always be
-      // included in the assigned employees.
       if (
         primaryEmployeeId &&
         !finalAssignedEmployeeIds.includes(primaryEmployeeId)
@@ -164,31 +465,28 @@ export default function CustomerTeam({
     (role) => String(role.id) === String(supportRoleId),
   );
 
-  const selectClassName = `
-    w-full sm:w-56
-    h-10
-    px-3
-    rounded-xl
-    border
-    border-slate-200
-    dark:border-slate-700
-    bg-white
-    dark:bg-slate-900
-    text-slate-900
-    dark:text-white
-    text-xs
-    outline-none
-    transition
-    focus:ring-2
-    focus:ring-indigo-500/20
-    focus:border-indigo-500
-    disabled:opacity-60
-    disabled:cursor-not-allowed
-  `;
+  const primaryEmployeeOptions = employees.map((employee) => ({
+    value: employee.id,
+    label: getUserName(employee),
+  }));
+
+  const supportRoleOptions = [
+    {
+      value: "",
+      label: isArabic
+        ? "المالك / المسؤول — دعم افتراضي"
+        : "Owner / Admin — Default Support",
+    },
+    ...supportRoles.map((role) => ({
+      value: role.id,
+      label: getRoleName(role),
+    })),
+  ];
 
   return (
     <section
       className="
+        relative
         w-full
         rounded-2xl sm:rounded-3xl
         border
@@ -198,7 +496,7 @@ export default function CustomerTeam({
         dark:bg-slate-900
         shadow-sm
         dark:shadow-none
-        overflow-hidden
+        overflow-visible
       "
     >
       {/* Header */}
@@ -209,6 +507,7 @@ export default function CustomerTeam({
           border-b
           border-slate-200/80
           dark:border-slate-800
+          rounded-t-2xl sm:rounded-t-3xl
           flex
           flex-col
           lg:flex-row
@@ -232,10 +531,7 @@ export default function CustomerTeam({
           >
             <Users
               size={20}
-              className="
-                text-indigo-600
-                dark:text-indigo-400
-              "
+              className="text-indigo-600 dark:text-indigo-400"
             />
           </div>
 
@@ -438,7 +734,6 @@ export default function CustomerTeam({
                 "
               >
                 <CheckCircle2 size={13} />
-
                 {isArabic ? "محدد" : "Assigned"}
               </span>
             )}
@@ -483,7 +778,7 @@ export default function CustomerTeam({
                       font-semibold
                       text-slate-900
                       dark:text-white
-                      truncate
+                      break-words
                     "
                   >
                     {getUserName(primaryEmployee)}
@@ -495,7 +790,7 @@ export default function CustomerTeam({
                       text-xs
                       text-slate-500
                       dark:text-slate-400
-                      truncate
+                      break-all
                     "
                   >
                     {primaryEmployee.email || "-"}
@@ -503,24 +798,23 @@ export default function CustomerTeam({
                 </div>
 
                 {canManageTeam && (
-                  <select
-                    value={primaryEmployeeId}
-                    onChange={(e) =>
-                      handlePrimaryEmployeeChange(e.target.value)
-                    }
-                    className={selectClassName}
-                    aria-label={
-                      isArabic
-                        ? "اختيار الموظف الأساسي"
-                        : "Select primary employee"
-                    }
-                  >
-                    {employees.map((employee) => (
-                      <option key={employee.id} value={employee.id}>
-                        {getUserName(employee)}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="w-full sm:w-56 shrink-0">
+                    <CustomDropdown
+                      value={primaryEmployeeId}
+                      options={primaryEmployeeOptions}
+                      onChange={handlePrimaryEmployeeChange}
+                      placeholder={
+                        isArabic ? "اختيار الموظف" : "Select employee"
+                      }
+                      lang={lang}
+                      icon={UserCheck}
+                      ariaLabel={
+                        isArabic
+                          ? "اختيار الموظف الأساسي"
+                          : "Select primary employee"
+                      }
+                    />
+                  </div>
                 )}
               </div>
             ) : (
@@ -539,10 +833,7 @@ export default function CustomerTeam({
                 >
                   <UserPlus
                     size={19}
-                    className="
-                      text-slate-400
-                      dark:text-slate-500
-                    "
+                    className="text-slate-400 dark:text-slate-500"
                   />
                 </div>
 
@@ -575,28 +866,31 @@ export default function CustomerTeam({
                 </div>
 
                 {canManageTeam && (
-                  <select
-                    value={primaryEmployeeId}
-                    onChange={(e) =>
-                      handlePrimaryEmployeeChange(e.target.value)
-                    }
-                    className={selectClassName}
-                    aria-label={
-                      isArabic
-                        ? "اختيار الموظف الأساسي"
-                        : "Select primary employee"
-                    }
-                  >
-                    <option value="">
-                      {isArabic ? "اختيار الموظف" : "Select employee"}
-                    </option>
-
-                    {employees.map((employee) => (
-                      <option key={employee.id} value={employee.id}>
-                        {getUserName(employee)}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="w-full sm:w-56 shrink-0">
+                    <CustomDropdown
+                      value={primaryEmployeeId}
+                      options={[
+                        {
+                          value: "",
+                          label: isArabic
+                            ? "اختيار الموظف"
+                            : "Select employee",
+                        },
+                        ...primaryEmployeeOptions,
+                      ]}
+                      onChange={handlePrimaryEmployeeChange}
+                      placeholder={
+                        isArabic ? "اختيار الموظف" : "Select employee"
+                      }
+                      lang={lang}
+                      icon={UserCheck}
+                      ariaLabel={
+                        isArabic
+                          ? "اختيار الموظف الأساسي"
+                          : "Select primary employee"
+                      }
+                    />
+                  </div>
                 )}
               </div>
             )}
@@ -681,10 +975,7 @@ export default function CustomerTeam({
               >
                 <Users
                   size={22}
-                  className="
-                    text-slate-400
-                    dark:text-slate-500
-                  "
+                  className="text-slate-400 dark:text-slate-500"
                 />
               </div>
 
@@ -791,7 +1082,7 @@ export default function CustomerTeam({
                               font-semibold
                               text-slate-900
                               dark:text-white
-                              truncate
+                              break-words
                             "
                           >
                             {getUserName(employee)}
@@ -815,7 +1106,6 @@ export default function CustomerTeam({
                               "
                             >
                               <Crown size={10} />
-
                               {isArabic ? "أساسي" : "Primary"}
                             </span>
                           )}
@@ -827,7 +1117,7 @@ export default function CustomerTeam({
                             text-xs
                             text-slate-500
                             dark:text-slate-400
-                            truncate
+                            break-all
                           "
                         >
                           {employee.email || "-"}
@@ -960,7 +1250,6 @@ export default function CustomerTeam({
                 "
               >
                 <Users size={12} />
-
                 {selectedEmployees.length}
               </span>
             </div>
@@ -1104,10 +1393,7 @@ export default function CustomerTeam({
             >
               <Headphones
                 size={17}
-                className="
-                  text-slate-500
-                  dark:text-slate-400
-                "
+                className="text-slate-500 dark:text-slate-400"
               />
             </div>
           </div>
@@ -1151,7 +1437,7 @@ export default function CustomerTeam({
                       font-semibold
                       text-slate-800
                       dark:text-slate-200
-                      truncate
+                      break-words
                     "
                   >
                     {selectedSupportRole
@@ -1181,30 +1467,21 @@ export default function CustomerTeam({
               </div>
 
               {canManageTeam && (
-                <select
-                  value={supportRoleId}
-                  onChange={(e) => setSupportRoleId(e.target.value)}
-                  className={`
-                    ${selectClassName}
-                    sm:w-full
-                    md:w-64
-                  `}
-                  aria-label={
-                    isArabic ? "اختيار دور الدعم" : "Select support role"
-                  }
-                >
-                  <option value="">
-                    {isArabic
-                      ? "المالك / المسؤول — دعم افتراضي"
-                      : "Owner / Admin — Default Support"}
-                  </option>
-
-                  {supportRoles.map((role) => (
-                    <option key={role.id} value={role.id}>
-                      {getRoleName(role)}
-                    </option>
-                  ))}
-                </select>
+                <div className="w-full md:w-64 shrink-0">
+                  <CustomDropdown
+                    value={supportRoleId}
+                    options={supportRoleOptions}
+                    onChange={setSupportRoleId}
+                    placeholder={
+                      isArabic ? "اختيار دور الدعم" : "Select support role"
+                    }
+                    lang={lang}
+                    icon={ShieldCheck}
+                    ariaLabel={
+                      isArabic ? "اختيار دور الدعم" : "Select support role"
+                    }
+                  />
+                </div>
               )}
             </div>
 

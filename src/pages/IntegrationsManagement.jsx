@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+import { createPortal } from "react-dom";
 
 import useIntegrations from "../hooks/useIntegrations";
 import useTheme from "../hooks/useTheme";
@@ -66,57 +66,62 @@ export default function IntegrationsManagement() {
   };
 
   const handleConfirmDelete = () => {
-    if (!deletingIntegration) {
-      return;
-    }
+    if (!deletingIntegration) return;
 
     deleteIntegration(deletingIntegration.id);
     setDeletingIntegration(null);
   };
 
   return (
-    <div className="space-y-8">
-      <IntegrationsSettings
-        integrations={integrations}
-        t={t}
-      />
+    <>
+      <div className="min-w-0 space-y-6 sm:space-y-8">
+        <IntegrationsSettings
+          integrations={integrations}
+          t={t}
+        />
 
-      <IntegrationsHeader
-        t={t}
-        onAdd={handleAdd}
-      />
+        <IntegrationsHeader
+          t={t}
+          onAdd={handleAdd}
+        />
 
-      <IntegrationsList
-        items={integrations.items}
-        t={t}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-      />
+        <IntegrationsList
+          items={integrations.items}
+          t={t}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+        />
+      </div>
 
-      <AddIntegrationModal
-        isOpen={isAddOpen}
-        onClose={() => setIsAddOpen(false)}
-        onSubmit={handleCreate}
-        t={t}
-        icons={ICONS}
-      />
+      {/* Render Modals Outside Dashboard Layout */}
+      {createPortal(
+        <>
+          <AddIntegrationModal
+            isOpen={isAddOpen}
+            onClose={() => setIsAddOpen(false)}
+            onSubmit={handleCreate}
+            t={t}
+            icons={ICONS}
+          />
 
-<EditIntegrationModal
-  key={editingIntegration?.id || "edit-integration"}
-  integration={editingIntegration}
-  onClose={() => setEditingIntegration(null)}
-  onSubmit={handleUpdate}
-  t={t}
-  icons={ICONS}
-/>
+          <EditIntegrationModal
+            key={editingIntegration?.id || "edit-integration"}
+            integration={editingIntegration}
+            onClose={() => setEditingIntegration(null)}
+            onSubmit={handleUpdate}
+            t={t}
+            icons={ICONS}
+          />
 
-      <DeleteIntegrationModal
-        integration={deletingIntegration}
-        onClose={() => setDeletingIntegration(null)}
-        onConfirm={handleConfirmDelete}
-        t={t}
-      />
-    </div>
+          <DeleteIntegrationModal
+            integration={deletingIntegration}
+            onClose={() => setDeletingIntegration(null)}
+            onConfirm={handleConfirmDelete}
+            t={t}
+          />
+        </>,
+        document.body
+      )}
+    </>
   );
 }
-

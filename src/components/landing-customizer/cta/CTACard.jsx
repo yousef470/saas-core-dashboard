@@ -14,59 +14,103 @@ export default function CTACard({ cta }) {
     });
   };
 
+  const inputClass = `
+    w-full min-w-0
+    rounded-xl
+    border border-slate-200
+    bg-white
+    px-3.5 sm:px-4
+    py-3
+    text-sm
+    text-slate-900
+    placeholder-slate-400
+    outline-none
+    transition
+    focus:border-indigo-500
+    focus:ring-4
+    focus:ring-indigo-500/10
+    dark:border-white/10
+    dark:bg-[#0f172a]
+    dark:text-white
+    dark:placeholder-slate-500
+    dark:focus:border-indigo-500
+  `;
+
+  const sectionLabel =
+    "mb-3 block text-sm font-semibold text-slate-700 dark:text-slate-300";
+
+  const languageLabel =
+    "mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400";
+
   return (
-    <div className="
-      overflow-hidden
-      rounded-3xl
-      border
-      border-slate-200/80
-      bg-white
-      shadow-xl
-      shadow-slate-200/50
-      transition-all
-      duration-300
-      dark:border-white/10
-      dark:bg-[#111827]
-      dark:shadow-none
-    ">
-      {/* Header */}
-      <div className="
-        flex
-        items-center
-        justify-between
-        border-b
-        border-slate-200
-        bg-slate-50
-        px-6
-        py-5
+    <div
+      className="
+        min-w-0
+        overflow-hidden
+        rounded-2xl sm:rounded-3xl
+        border
+        border-slate-200/80
+        bg-white
+        shadow-xl
+        shadow-slate-200/50
+        transition-all
+        duration-300
         dark:border-white/10
-        dark:bg-[#1e293b]/50
-      ">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+        dark:bg-[#111827]
+        dark:shadow-none
+      "
+    >
+      {/* Header */}
+      <div
+        className="
+          flex
+          flex-col
+          gap-4
+          border-b
+          border-slate-200
+          bg-slate-50
+          px-4 py-4
+          sm:flex-row
+          sm:items-center
+          sm:justify-between
+          sm:px-6 sm:py-5
+          dark:border-white/10
+          dark:bg-[#1e293b]/50
+        "
+      >
+        <h2 className="text-lg font-bold text-slate-900 sm:text-xl dark:text-white">
           {t.ctaManagement.title}
         </h2>
 
-        <label className="
-          flex
-          cursor-pointer
-          items-center
-          gap-3
-          rounded-xl
-          border
-          border-slate-200
-          bg-white
-          px-3.5
-          py-2
-          shadow-sm
-          transition
-          hover:border-slate-300
-          dark:border-white/5
-          dark:bg-[#0f172a]
-          dark:hover:border-white/10
-        ">
-          <span className={`text-xs font-semibold ${
-            cta.enabled ? "text-emerald-500 dark:text-emerald-400" : "text-slate-500"
-          }`}>
+        <label
+          className="
+            flex
+            w-fit
+            max-w-full
+            cursor-pointer
+            items-center
+            gap-3
+            rounded-xl
+            border
+            border-slate-200
+            bg-white
+            px-3.5
+            py-2
+            shadow-sm
+            transition
+            hover:border-slate-300
+            dark:border-white/5
+            dark:bg-[#0f172a]
+            dark:hover:border-white/10
+          "
+        >
+          <span
+            className={`text-xs font-semibold ${
+              cta.enabled
+                ? "text-emerald-500 dark:text-emerald-400"
+                : "text-slate-500"
+            }`}
+          >
             {cta.enabled
               ? t.ctaManagement.active
               : t.ctaManagement.hidden}
@@ -81,8 +125,7 @@ export default function CTACard({ cta }) {
               })
             }
             className="
-              h-4
-              w-4
+              h-4 w-4 shrink-0
               rounded
               border-slate-300
               bg-white
@@ -96,19 +139,17 @@ export default function CTACard({ cta }) {
         </label>
       </div>
 
-      <div className="space-y-6 p-6">
+      {/* Form Content */}
+      <div className="space-y-6 p-4 sm:space-y-7 sm:p-6 lg:p-7">
         {/* Badge */}
-        <div>
-          <label className="mb-3 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+        <div className="min-w-0">
+          <label className={sectionLabel}>
             {t.ctaManagement.badge}
           </label>
 
-          <div className="grid gap-5 lg:grid-cols-2">
-            {/* English */}
-            <div>
-              <label className="mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                English
-              </label>
+          <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
+            <div className="min-w-0">
+              <label className={languageLabel}>English</label>
 
               <input
                 dir="ltr"
@@ -117,36 +158,12 @@ export default function CTACard({ cta }) {
                   updateText("badge", "en", e.target.value)
                 }
                 placeholder="Badge text..."
-                className="
-                  w-full
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-white
-                  px-4
-                  py-3
-                  text-sm
-                  text-slate-900
-                  placeholder-slate-400
-                  outline-none
-                  transition
-                  focus:border-indigo-500
-                  focus:ring-4
-                  focus:ring-indigo-500/10
-                  dark:border-white/10
-                  dark:bg-[#0f172a]
-                  dark:text-white
-                  dark:placeholder-slate-500
-                  dark:focus:border-indigo-500
-                "
+                className={inputClass}
               />
             </div>
 
-            {/* Arabic */}
-            <div>
-              <label className="mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                العربية
-              </label>
+            <div className="min-w-0">
+              <label className={languageLabel}>العربية</label>
 
               <input
                 dir="rtl"
@@ -155,45 +172,21 @@ export default function CTACard({ cta }) {
                   updateText("badge", "ar", e.target.value)
                 }
                 placeholder="نص الشارة..."
-                className="
-                  w-full
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-white
-                  px-4
-                  py-3
-                  text-sm
-                  text-slate-900
-                  placeholder-slate-400
-                  outline-none
-                  transition
-                  focus:border-indigo-500
-                  focus:ring-4
-                  focus:ring-indigo-500/10
-                  dark:border-white/10
-                  dark:bg-[#0f172a]
-                  dark:text-white
-                  dark:placeholder-slate-500
-                  dark:focus:border-indigo-500
-                "
+                className={inputClass}
               />
             </div>
           </div>
         </div>
 
         {/* Title */}
-        <div>
-          <label className="mb-3 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+        <div className="min-w-0">
+          <label className={sectionLabel}>
             {t.ctaManagement.titleLabel}
           </label>
 
-          <div className="grid gap-5 lg:grid-cols-2">
-            {/* English */}
-            <div>
-              <label className="mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                English
-              </label>
+          <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
+            <div className="min-w-0">
+              <label className={languageLabel}>English</label>
 
               <input
                 dir="ltr"
@@ -202,36 +195,12 @@ export default function CTACard({ cta }) {
                   updateText("title", "en", e.target.value)
                 }
                 placeholder="CTA title..."
-                className="
-                  w-full
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-white
-                  px-4
-                  py-3
-                  text-sm
-                  text-slate-900
-                  placeholder-slate-400
-                  outline-none
-                  transition
-                  focus:border-indigo-500
-                  focus:ring-4
-                  focus:ring-indigo-500/10
-                  dark:border-white/10
-                  dark:bg-[#0f172a]
-                  dark:text-white
-                  dark:placeholder-slate-500
-                  dark:focus:border-indigo-500
-                "
+                className={inputClass}
               />
             </div>
 
-            {/* Arabic */}
-            <div>
-              <label className="mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                العربية
-              </label>
+            <div className="min-w-0">
+              <label className={languageLabel}>العربية</label>
 
               <input
                 dir="rtl"
@@ -240,45 +209,21 @@ export default function CTACard({ cta }) {
                   updateText("title", "ar", e.target.value)
                 }
                 placeholder="عنوان CTA..."
-                className="
-                  w-full
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-white
-                  px-4
-                  py-3
-                  text-sm
-                  text-slate-900
-                  placeholder-slate-400
-                  outline-none
-                  transition
-                  focus:border-indigo-500
-                  focus:ring-4
-                  focus:ring-indigo-500/10
-                  dark:border-white/10
-                  dark:bg-[#0f172a]
-                  dark:text-white
-                  dark:placeholder-slate-500
-                  dark:focus:border-indigo-500
-                "
+                className={inputClass}
               />
             </div>
           </div>
         </div>
 
         {/* Description */}
-        <div>
-          <label className="mb-3 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+        <div className="min-w-0">
+          <label className={sectionLabel}>
             {t.ctaManagement.description}
           </label>
 
-          <div className="grid gap-5 lg:grid-cols-2">
-            {/* English */}
-            <div>
-              <label className="mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                English
-              </label>
+          <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
+            <div className="min-w-0">
+              <label className={languageLabel}>English</label>
 
               <textarea
                 dir="ltr"
@@ -288,37 +233,12 @@ export default function CTACard({ cta }) {
                   updateText("description", "en", e.target.value)
                 }
                 placeholder="CTA description..."
-                className="
-                  w-full
-                  resize-none
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-white
-                  px-4
-                  py-3
-                  text-sm
-                  text-slate-900
-                  placeholder-slate-400
-                  outline-none
-                  transition
-                  focus:border-indigo-500
-                  focus:ring-4
-                  focus:ring-indigo-500/10
-                  dark:border-white/10
-                  dark:bg-[#0f172a]
-                  dark:text-white
-                  dark:placeholder-slate-500
-                  dark:focus:border-indigo-500
-                "
+                className={`${inputClass} min-h-[120px] resize-y`}
               />
             </div>
 
-            {/* Arabic */}
-            <div>
-              <label className="mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                العربية
-              </label>
+            <div className="min-w-0">
+              <label className={languageLabel}>العربية</label>
 
               <textarea
                 dir="rtl"
@@ -328,46 +248,21 @@ export default function CTACard({ cta }) {
                   updateText("description", "ar", e.target.value)
                 }
                 placeholder="وصف CTA..."
-                className="
-                  w-full
-                  resize-none
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-white
-                  px-4
-                  py-3
-                  text-sm
-                  text-slate-900
-                  placeholder-slate-400
-                  outline-none
-                  transition
-                  focus:border-indigo-500
-                  focus:ring-4
-                  focus:ring-indigo-500/10
-                  dark:border-white/10
-                  dark:bg-[#0f172a]
-                  dark:text-white
-                  dark:placeholder-slate-500
-                  dark:focus:border-indigo-500
-                "
+                className={`${inputClass} min-h-[120px] resize-y`}
               />
             </div>
           </div>
         </div>
 
         {/* Primary Button */}
-        <div>
-          <label className="mb-3 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+        <div className="min-w-0">
+          <label className={sectionLabel}>
             {t.ctaManagement.primaryButton}
           </label>
 
-          <div className="grid gap-5 lg:grid-cols-3">
-            {/* English */}
-            <div>
-              <label className="mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                English
-              </label>
+          <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3">
+            <div className="min-w-0">
+              <label className={languageLabel}>English</label>
 
               <input
                 dir="ltr"
@@ -376,36 +271,12 @@ export default function CTACard({ cta }) {
                   updateText("primaryText", "en", e.target.value)
                 }
                 placeholder="Button text..."
-                className="
-                  w-full
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-white
-                  px-4
-                  py-3
-                  text-sm
-                  text-slate-900
-                  placeholder-slate-400
-                  outline-none
-                  transition
-                  focus:border-indigo-500
-                  focus:ring-4
-                  focus:ring-indigo-500/10
-                  dark:border-white/10
-                  dark:bg-[#0f172a]
-                  dark:text-white
-                  dark:placeholder-slate-500
-                  dark:focus:border-indigo-500
-                "
+                className={inputClass}
               />
             </div>
 
-            {/* Arabic */}
-            <div>
-              <label className="mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                العربية
-              </label>
+            <div className="min-w-0">
+              <label className={languageLabel}>العربية</label>
 
               <input
                 dir="rtl"
@@ -414,36 +285,12 @@ export default function CTACard({ cta }) {
                   updateText("primaryText", "ar", e.target.value)
                 }
                 placeholder="نص الزر..."
-                className="
-                  w-full
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-white
-                  px-4
-                  py-3
-                  text-sm
-                  text-slate-900
-                  placeholder-slate-400
-                  outline-none
-                  transition
-                  focus:border-indigo-500
-                  focus:ring-4
-                  focus:ring-indigo-500/10
-                  dark:border-white/10
-                  dark:bg-[#0f172a]
-                  dark:text-white
-                  dark:placeholder-slate-500
-                  dark:focus:border-indigo-500
-                "
+                className={inputClass}
               />
             </div>
 
-            {/* Link */}
-            <div>
-              <label className="mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                Link
-              </label>
+            <div className="min-w-0">
+              <label className={languageLabel}>Link</label>
 
               <input
                 dir="ltr"
@@ -454,45 +301,21 @@ export default function CTACard({ cta }) {
                   })
                 }
                 placeholder="/checkout/standard"
-                className="
-                  w-full
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-white
-                  px-4
-                  py-3
-                  text-sm
-                  text-slate-900
-                  placeholder-slate-400
-                  outline-none
-                  transition
-                  focus:border-indigo-500
-                  focus:ring-4
-                  focus:ring-indigo-500/10
-                  dark:border-white/10
-                  dark:bg-[#0f172a]
-                  dark:text-white
-                  dark:placeholder-slate-500
-                  dark:focus:border-indigo-500
-                "
+                className={inputClass}
               />
             </div>
           </div>
         </div>
 
         {/* Secondary Button */}
-        <div>
-          <label className="mb-3 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+        <div className="min-w-0">
+          <label className={sectionLabel}>
             {t.ctaManagement.secondaryButton}
           </label>
 
-          <div className="grid gap-5 lg:grid-cols-3">
-            {/* English */}
-            <div>
-              <label className="mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                English
-              </label>
+          <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3">
+            <div className="min-w-0">
+              <label className={languageLabel}>English</label>
 
               <input
                 dir="ltr"
@@ -501,36 +324,12 @@ export default function CTACard({ cta }) {
                   updateText("secondaryText", "en", e.target.value)
                 }
                 placeholder="Button text..."
-                className="
-                  w-full
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-white
-                  px-4
-                  py-3
-                  text-sm
-                  text-slate-900
-                  placeholder-slate-400
-                  outline-none
-                  transition
-                  focus:border-indigo-500
-                  focus:ring-4
-                  focus:ring-indigo-500/10
-                  dark:border-white/10
-                  dark:bg-[#0f172a]
-                  dark:text-white
-                  dark:placeholder-slate-500
-                  dark:focus:border-indigo-500
-                "
+                className={inputClass}
               />
             </div>
 
-            {/* Arabic */}
-            <div>
-              <label className="mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                العربية
-              </label>
+            <div className="min-w-0">
+              <label className={languageLabel}>العربية</label>
 
               <input
                 dir="rtl"
@@ -539,36 +338,12 @@ export default function CTACard({ cta }) {
                   updateText("secondaryText", "ar", e.target.value)
                 }
                 placeholder="نص الزر..."
-                className="
-                  w-full
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-white
-                  px-4
-                  py-3
-                  text-sm
-                  text-slate-900
-                  placeholder-slate-400
-                  outline-none
-                  transition
-                  focus:border-indigo-500
-                  focus:ring-4
-                  focus:ring-indigo-500/10
-                  dark:border-white/10
-                  dark:bg-[#0f172a]
-                  dark:text-white
-                  dark:placeholder-slate-500
-                  dark:focus:border-indigo-500
-                "
+                className={inputClass}
               />
             </div>
 
-            {/* Link */}
-            <div>
-              <label className="mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                Link
-              </label>
+            <div className="min-w-0">
+              <label className={languageLabel}>Link</label>
 
               <input
                 dir="ltr"
@@ -579,28 +354,7 @@ export default function CTACard({ cta }) {
                   })
                 }
                 placeholder="/showcase"
-                className="
-                  w-full
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-white
-                  px-4
-                  py-3
-                  text-sm
-                  text-slate-900
-                  placeholder-slate-400
-                  outline-none
-                  transition
-                  focus:border-indigo-500
-                  focus:ring-4
-                  focus:ring-indigo-500/10
-                  dark:border-white/10
-                  dark:bg-[#0f172a]
-                  dark:text-white
-                  dark:placeholder-slate-500
-                  dark:focus:border-indigo-500
-                "
+                className={inputClass}
               />
             </div>
           </div>

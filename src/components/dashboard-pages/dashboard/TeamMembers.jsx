@@ -14,9 +14,10 @@ function TeamMembers({ t, teamMembers }) {
   return (
     <div
       className="
+        w-full min-w-0
         h-[360px] sm:h-[380px]
         flex flex-col
-        p-5 sm:p-6
+        p-4 sm:p-6
         rounded-2xl sm:rounded-3xl
         border backdrop-blur-xl
         overflow-hidden
@@ -32,11 +33,11 @@ function TeamMembers({ t, teamMembers }) {
       </h2>
 
       {/* Members List */}
-      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden space-y-4 pe-2 hide-scrollbar">
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden space-y-4 pe-1 sm:pe-2 hide-scrollbar">
         {teamMembers.map((member, index) => (
           <div
             key={index}
-            className="flex items-center gap-3 sm:gap-4 min-w-0"
+            className="flex items-center gap-2.5 sm:gap-4 min-w-0"
           >
             {/* Avatar */}
             {member.image ? (
@@ -44,7 +45,7 @@ function TeamMembers({ t, teamMembers }) {
                 src={member.image}
                 alt={member.name}
                 className="
-                  w-10 h-10 sm:w-11 sm:h-11
+                  w-9 h-9 sm:w-11 sm:h-11
                   rounded-xl object-cover
                   border border-slate-100 dark:border-slate-800
                   shrink-0
@@ -53,13 +54,13 @@ function TeamMembers({ t, teamMembers }) {
             ) : (
               <div
                 className="
-                  w-10 h-10 sm:w-11 sm:h-11
+                  w-9 h-9 sm:w-11 sm:h-11
                   rounded-xl shrink-0
                   flex items-center justify-center
                   bg-indigo-500/10
                   text-indigo-600 dark:text-indigo-400
                   border border-indigo-500/20
-                  font-bold text-sm uppercase
+                  font-bold text-xs sm:text-sm uppercase
                 "
               >
                 {getInitials(member.name)}
@@ -72,7 +73,7 @@ function TeamMembers({ t, teamMembers }) {
                 {member.name}
               </p>
 
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
                 {member.role}
               </p>
             </div>

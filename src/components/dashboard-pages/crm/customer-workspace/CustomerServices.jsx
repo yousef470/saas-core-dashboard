@@ -19,6 +19,7 @@ export default function CustomerServices({
     <div
       className="
         w-full
+        min-w-0
         rounded-2xl sm:rounded-3xl
         border
         border-slate-200/80
@@ -33,8 +34,8 @@ export default function CustomerServices({
       {/* Header */}
       <div
         className="
-          px-5 sm:px-6
-          py-5
+          px-4 sm:px-6
+          py-4 sm:py-5
           border-b
           border-slate-200/80
           dark:border-slate-800
@@ -48,6 +49,7 @@ export default function CustomerServices({
             sm:items-center
             sm:justify-between
             gap-4
+            min-w-0
           "
         >
           <div className="min-w-0">
@@ -57,11 +59,10 @@ export default function CustomerServices({
                 font-semibold
                 text-slate-900
                 dark:text-white
+                break-words
               "
             >
-              {isArabic
-                ? "خدمات العميل"
-                : "Customer Services"}
+              {isArabic ? "خدمات العميل" : "Customer Services"}
             </h2>
 
             <p
@@ -70,6 +71,7 @@ export default function CustomerServices({
                 text-sm
                 text-slate-500
                 dark:text-slate-400
+                break-words
               "
             >
               {isArabic
@@ -84,6 +86,7 @@ export default function CustomerServices({
             onClick={onAdd}
             disabled={!customerUser}
             className="
+              w-full sm:w-auto
               inline-flex
               items-center
               justify-center
@@ -104,13 +107,12 @@ export default function CustomerServices({
               disabled:hover:bg-indigo-600
               transition-all
               duration-200
+              shrink-0
             "
           >
             <Plus size={17} />
 
-            {isArabic
-              ? "إضافة خدمة"
-              : "Add Service"}
+            {isArabic ? "إضافة خدمة" : "Add Service"}
           </button>
         </div>
       </div>
@@ -123,9 +125,9 @@ export default function CustomerServices({
             flex-col
             items-center
             justify-center
-            min-h-[280px]
-            px-6
-            py-10
+            min-h-[240px] sm:min-h-[280px]
+            px-4 sm:px-6
+            py-8 sm:py-10
             text-center
           "
         >
@@ -154,9 +156,7 @@ export default function CustomerServices({
               dark:text-white
             "
           >
-            {isArabic
-              ? "لا توجد خدمات"
-              : "No services yet"}
+            {isArabic ? "لا توجد خدمات" : "No services yet"}
           </h3>
 
           <p
@@ -186,7 +186,8 @@ export default function CustomerServices({
             <div
               key={service.id}
               className="
-                p-5 sm:p-6
+                p-4 sm:p-6
+                min-w-0
                 transition-colors
                 hover:bg-slate-50/70
                 dark:hover:bg-slate-800/30
@@ -199,15 +200,17 @@ export default function CustomerServices({
                   lg:flex-row
                   lg:items-start
                   lg:justify-between
-                  gap-5
+                  gap-4 sm:gap-5
+                  min-w-0
                 "
               >
                 {/* Service Information */}
                 <div className="min-w-0 flex-1">
                   {/* Title + Status */}
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2.5 min-w-0">
                     <h3
                       className="
+                        min-w-0
                         font-semibold
                         text-slate-900
                         dark:text-white
@@ -227,7 +230,7 @@ export default function CustomerServices({
                         text-xs
                         font-medium
                         border
-
+                        shrink-0
                         ${
                           service.status === "active"
                             ? `
@@ -272,6 +275,8 @@ export default function CustomerServices({
                         leading-6
                         text-slate-500
                         dark:text-slate-400
+                        whitespace-pre-wrap
+                        break-words
                       "
                     >
                       {service.description}
@@ -281,15 +286,15 @@ export default function CustomerServices({
                   {/* Price + Dates */}
                   <div
                     className="
-                      mt-5
+                      mt-4 sm:mt-5
                       flex
                       flex-wrap
-                      gap-x-8
-                      gap-y-4
+                      gap-x-6 sm:gap-x-8
+                      gap-y-3 sm:gap-y-4
                     "
                   >
                     {/* Price */}
-                    <div>
+                    <div className="min-w-0">
                       <span
                         className="
                           text-xs
@@ -298,9 +303,7 @@ export default function CustomerServices({
                           dark:text-slate-500
                         "
                       >
-                        {isArabic
-                          ? "السعر"
-                          : "Price"}
+                        {isArabic ? "السعر" : "Price"}
                       </span>
 
                       <p
@@ -310,6 +313,7 @@ export default function CustomerServices({
                           font-semibold
                           text-slate-800
                           dark:text-slate-200
+                          break-words
                         "
                       >
                         ${Number(service.price || 0)}
@@ -317,7 +321,7 @@ export default function CustomerServices({
                     </div>
 
                     {/* Start Date */}
-                    <div>
+                    <div className="min-w-0">
                       <span
                         className="
                           text-xs
@@ -326,9 +330,7 @@ export default function CustomerServices({
                           dark:text-slate-500
                         "
                       >
-                        {isArabic
-                          ? "تاريخ البداية"
-                          : "Start Date"}
+                        {isArabic ? "تاريخ البداية" : "Start Date"}
                       </span>
 
                       <p
@@ -338,6 +340,7 @@ export default function CustomerServices({
                           font-medium
                           text-slate-700
                           dark:text-slate-300
+                          break-words
                         "
                       >
                         {service.startDate || "-"}
@@ -345,7 +348,7 @@ export default function CustomerServices({
                     </div>
 
                     {/* End Date */}
-                    <div>
+                    <div className="min-w-0">
                       <span
                         className="
                           text-xs
@@ -354,9 +357,7 @@ export default function CustomerServices({
                           dark:text-slate-500
                         "
                       >
-                        {isArabic
-                          ? "تاريخ النهاية"
-                          : "End Date"}
+                        {isArabic ? "تاريخ النهاية" : "End Date"}
                       </span>
 
                       <p
@@ -366,6 +367,7 @@ export default function CustomerServices({
                           font-medium
                           text-slate-700
                           dark:text-slate-300
+                          break-words
                         "
                       >
                         {service.endDate || "-"}
@@ -377,15 +379,16 @@ export default function CustomerServices({
                   {service.notes && (
                     <div
                       className="
-                        mt-5
+                        mt-4 sm:mt-5
+                        min-w-0
                         rounded-2xl
                         border
                         border-slate-200/70
                         dark:border-slate-700/60
                         bg-slate-50
                         dark:bg-slate-800/40
-                        px-4
-                        py-3.5
+                        px-3 sm:px-4
+                        py-3 sm:py-3.5
                       "
                     >
                       <p
@@ -396,9 +399,7 @@ export default function CustomerServices({
                           dark:text-slate-500
                         "
                       >
-                        {isArabic
-                          ? "ملاحظات"
-                          : "Notes"}
+                        {isArabic ? "ملاحظات" : "Notes"}
                       </p>
 
                       <p
@@ -408,6 +409,8 @@ export default function CustomerServices({
                           leading-6
                           text-slate-600
                           dark:text-slate-300
+                          whitespace-pre-wrap
+                          break-words
                         "
                       >
                         {service.notes}
@@ -423,6 +426,8 @@ export default function CustomerServices({
                     items-center
                     gap-2
                     shrink-0
+                    self-start
+                    lg:self-auto
                   "
                 >
                   {/* Edit */}
@@ -456,9 +461,7 @@ export default function CustomerServices({
                   >
                     <Pencil size={15} />
 
-                    {isArabic
-                      ? "تعديل"
-                      : "Edit"}
+                    {isArabic ? "تعديل" : "Edit"}
                   </button>
 
                   {/* Delete */}
@@ -480,16 +483,8 @@ export default function CustomerServices({
                       transition-all
                       duration-200
                     "
-                    title={
-                      isArabic
-                        ? "حذف"
-                        : "Delete"
-                    }
-                    aria-label={
-                      isArabic
-                        ? "حذف الخدمة"
-                        : "Delete service"
-                    }
+                    title={isArabic ? "حذف" : "Delete"}
+                    aria-label={isArabic ? "حذف الخدمة" : "Delete service"}
                   >
                     <Trash2 size={16} />
                   </button>
